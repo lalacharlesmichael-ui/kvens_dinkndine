@@ -1,26 +1,157 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg-dark: #090e12;
+    --bg-card: #111820;
+    --bg-card-hover: #172330;
+    --brand-green: #76c828;
+    --brand-lime: #84d422;
+    --brand-green-glow: rgba(132, 212, 34, 0.28);
+    --brand-yellow: #facc15;
+    --brand-yellow-glow: rgba(250, 204, 21, 0.35);
+    --emerald-accent: #10b981;
+    --cyan-accent: #06b6d4;
+    --text-primary: #f8fafc;
+    --text-muted: #94a3b8;
+    --border-color: rgba(132, 212, 34, 0.18);
+  }
+
+  body {
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    overflow-x: hidden;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Custom Brand Background & Text Helpers */
+.bg-brand-dark {
+  background-color: #090e12;
 }
+
+.bg-brand-card {
+  background-color: #111820;
+}
+
+.bg-brand-green {
+  background-color: #84d422;
+}
+
+.text-brand-green {
+  color: #84d422;
+}
+
+.bg-brand-yellow {
+  background-color: #facc15;
+}
+
+.text-brand-yellow {
+  color: #facc15;
+}
+
+.border-brand-green {
+  border-color: rgba(132, 212, 34, 0.35);
+}
+
+/* Custom Glassmorphic Cards */
+.glass-card {
+  background: rgba(17, 24, 32, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(132, 212, 34, 0.15);
+}
+
+.glass-card-hover {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-card-hover:hover {
+  border-color: var(--brand-lime);
+  box-shadow: 0 0 24px var(--brand-green-glow);
+  transform: translateY(-2px);
+}
+
+/* Brand Primary Green Button */
+.btn-brand-primary {
+  background-color: var(--brand-lime);
+  color: #080c0f;
+  font-weight: 800;
+  transition: all 0.2s ease-in-out;
+  box-shadow: 0 4px 16px var(--brand-green-glow);
+}
+
+.btn-brand-primary:hover {
+  background-color: #96e62e;
+  transform: scale(1.02);
+  box-shadow: 0 6px 24px rgba(132, 212, 34, 0.45);
+}
+
+/* Brand Yellow Button (Pickleball Yellow Accent) */
+.btn-brand-yellow {
+  background-color: var(--brand-yellow);
+  color: #080c0f;
+  font-weight: 800;
+  transition: all 0.2s ease-in-out;
+  box-shadow: 0 4px 16px var(--brand-yellow-glow);
+}
+
+.btn-brand-yellow:hover {
+  background-color: #fde047;
+  transform: scale(1.02);
+  box-shadow: 0 6px 24px rgba(250, 204, 21, 0.5);
+}
+
+/* Brand Badges */
+.badge-brand-green {
+  background-color: rgba(132, 212, 34, 0.15);
+  color: #84d422;
+  border: 1px solid rgba(132, 212, 34, 0.35);
+}
+
+.badge-brand-yellow {
+  background-color: rgba(250, 204, 21, 0.15);
+  color: #facc15;
+  border: 1px solid rgba(250, 204, 21, 0.35);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #090e12;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e2b38;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #84d422;
+}
+
+/* Court Grid Texture Background */
+.bg-court-pattern {
+  background-color: #0a1117;
+  background-image: radial-gradient(rgba(132, 212, 34, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Tournament Bracket Line Connectors */
+.bracket-connector-r1 {
+  position: relative;
+}
+.bracket-connector-r1::after {
+  content: '';
+  position: absolute;
+  right: -16px;
+  top: 50%;
+  width: 16px;
+  height: 2px;
+  background-color: rgba(132, 212, 34, 0.3);
+}
+
