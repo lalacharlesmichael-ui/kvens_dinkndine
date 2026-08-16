@@ -15,6 +15,8 @@ DROP TABLE IF EXISTS public.facility_settings CASCADE;
 DROP TABLE IF EXISTS public.announcements CASCADE;
 DROP TABLE IF EXISTS public.audit_logs CASCADE;
 DROP TABLE IF EXISTS public.open_play_sessions CASCADE;
+DROP TABLE IF EXISTS public.matchmaking_requests CASCADE;
+DROP TABLE IF EXISTS public.match_results CASCADE;
 DROP TABLE IF EXISTS public.clubs CASCADE;
 DROP TABLE IF EXISTS public.tournaments CASCADE;
 DROP TABLE IF EXISTS public.facility_events CASCADE;
@@ -108,7 +110,9 @@ CREATE TABLE public.payment_proofs (
 CREATE TABLE public.facility_settings (
   id INT PRIMARY KEY DEFAULT 1,
   facility_name TEXT DEFAULT 'KVENZ PLACE PICKLEBALL COURT INC',
+  address TEXT DEFAULT 'Barangay Central, Quezon City',
   location TEXT DEFAULT 'Barangay Central, Quezon City',
+  contact_phone TEXT DEFAULT '+63 917 888 7425',
   gcash_number TEXT DEFAULT '0917-888-7425',
   gcash_account_name TEXT DEFAULT 'KVENZ PLACE PICKLEBALL COURT INC',
   maya_number TEXT DEFAULT '0917-888-7425',
@@ -116,12 +120,22 @@ CREATE TABLE public.facility_settings (
   bank_name TEXT DEFAULT 'BDO Unibank',
   bank_account_number TEXT DEFAULT '001234567890',
   bank_account_name TEXT DEFAULT 'KVENZ PLACE PICKLEBALL COURT INC',
+  opening_time TEXT DEFAULT '06:00',
+  closing_time TEXT DEFAULT '22:00',
+  peak_start_time TEXT DEFAULT '17:00',
+  peak_end_time TEXT DEFAULT '21:00',
   min_booking_duration_hours INT DEFAULT 1,
   max_booking_duration_hours INT DEFAULT 4,
   advance_booking_days INT DEFAULT 14,
   cancellation_grace_hours INT DEFAULT 12,
+  check_in_grace_minutes INT DEFAULT 15,
+  base_hourly_rate NUMERIC(10,2) DEFAULT 350.00,
+  peak_multiplier NUMERIC(4,2) DEFAULT 1.30,
   open_play_session_rate NUMERIC(10,2) DEFAULT 150.00,
   enabled_payment_methods TEXT[] DEFAULT ARRAY['GCash', 'Maya', 'Bank Transfer', 'Cash']::TEXT[],
+  cancellation_policy TEXT DEFAULT 'Full refund if cancelled 24+ hours prior.',
+  tournament_categories TEXT[] DEFAULT ARRAY['Men''s Singles', 'Women''s Singles', 'Men''s Doubles', 'Women''s Doubles', 'Mixed Doubles']::TEXT[],
+  achievements_enabled BOOLEAN DEFAULT TRUE,
   updated_at TIMESTAMPTZ DEFAULT NOW(),
   CONSTRAINT single_row_settings CHECK (id = 1)
 );
@@ -132,6 +146,7 @@ CREATE TABLE public.announcements (
   title TEXT NOT NULL,
   content TEXT NOT NULL,
   type TEXT DEFAULT 'info',
+  date DATE DEFAULT CURRENT_DATE,
   is_active BOOLEAN DEFAULT TRUE,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -163,6 +178,7 @@ CREATE TABLE public.open_play_sessions (
   current_players INT DEFAULT 0,
   participant_ids TEXT[],
   participant_avatars TEXT[],
+  participant_categories TEXT[],
   waitlist_ids TEXT[],
   waitlist_avatars TEXT[],
   entry_fee NUMERIC(10,2) DEFAULT 200.00,
@@ -173,6 +189,41 @@ CREATE TABLE public.open_play_sessions (
   rules TEXT[],
   club_id TEXT,
   status TEXT DEFAULT 'scheduled',
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 10. MATCHMAKING REQUESTS TABLE
+CREATE TABLE public.matchmaking_requests (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  creator_id TEXT,
+  creator_name TEXT NOT NULL,
+  creator_avatar TEXT,
+  skill_level TEXT DEFAULT 'Intermediate',
+  creator_level NUMERIC(3,1) DEFAULT 3.5,
+  format TEXT DEFAULT 'Doubles',
+  match_type TEXT DEFAULT 'Competitive',
+  preferred_date DATE NOT NULL,
+  preferred_time TEXT NOT NULL,
+  location_barangay TEXT,
+  club_name TEXT,
+  court_name TEXT,
+  notes TEXT,
+  status TEXT DEFAULT 'Open',
+  applicants JSONB DEFAULT '[]'::jsonb,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 11. MATCH RESULTS TABLE
+CREATE TABLE public.match_results (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  match_type TEXT DEFAULT 'Casual',
+  format TEXT DEFAULT 'Doubles',
+  match_date DATE NOT NULL,
+  team1 JSONB NOT NULL DEFAULT '{"players": [], "playerIds": [], "scores": []}'::jsonb,
+  team2 JSONB NOT NULL DEFAULT '{"players": [], "playerIds": [], "scores": []}'::jsonb,
+  winner_team INT DEFAULT 1,
+  verified BOOLEAN DEFAULT TRUE,
+  submitted_by TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -189,7 +240,12 @@ CREATE TABLE public.clubs (
   founded_date DATE DEFAULT CURRENT_DATE,
   skill_focus TEXT DEFAULT 'Intermediate',
   member_count INT DEFAULT 1,
+  members JSONB DEFAULT '[]'::jsonb,
+  pending_requests JSONB DEFAULT '[]'::jsonb,
   requires_approval BOOLEAN DEFAULT TRUE,
+  is_joined BOOLEAN DEFAULT FALSE,
+  events TEXT[] DEFAULT ARRAY[]::TEXT[],
+  tournaments TEXT[] DEFAULT ARRAY[]::TEXT[],
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -207,11 +263,17 @@ CREATE TABLE public.tournaments (
   format TEXT DEFAULT 'Single Elimination',
   max_teams INT DEFAULT 16,
   registered_teams_count INT DEFAULT 0,
+  registered_teams TEXT[] DEFAULT ARRAY[]::TEXT[],
+  teams JSONB DEFAULT '[]'::jsonb,
   entry_fee NUMERIC(10,2) DEFAULT 500.00,
   prize_pool NUMERIC(10,2) DEFAULT 25000.00,
   prize_info TEXT,
   organizer TEXT,
   status TEXT DEFAULT 'upcoming',
+  matches JSONB DEFAULT '[]'::jsonb,
+  rules TEXT[] DEFAULT ARRAY[]::TEXT[],
+  player_of_week_id TEXT,
+  club_id TEXT,
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
@@ -221,6 +283,16 @@ CREATE TABLE public.facility_events (
   title TEXT NOT NULL,
   description TEXT,
   event_date DATE NOT NULL,
+  type TEXT DEFAULT 'Social Play',
+  cover_image TEXT,
+  organizer TEXT,
+  time TEXT,
+  location TEXT,
+  capacity INT DEFAULT 20,
+  registered_count INT DEFAULT 0,
+  participants JSONB DEFAULT '[]'::jsonb,
+  registration_fee NUMERIC(10,2) DEFAULT 0.00,
+  registration_status TEXT DEFAULT 'Open',
   start_time TEXT NOT NULL,
   end_time TEXT NOT NULL,
   category TEXT DEFAULT 'Social Mixer',
@@ -263,6 +335,14 @@ ALTER TABLE public.open_play_sessions ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "open_play_sessions_open" ON public.open_play_sessions;
 CREATE POLICY "open_play_sessions_open" ON public.open_play_sessions FOR ALL USING (true);
 
+ALTER TABLE public.matchmaking_requests ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "matchmaking_requests_open" ON public.matchmaking_requests;
+CREATE POLICY "matchmaking_requests_open" ON public.matchmaking_requests FOR ALL USING (true);
+
+ALTER TABLE public.match_results ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "match_results_open" ON public.match_results;
+CREATE POLICY "match_results_open" ON public.match_results FOR ALL USING (true);
+
 ALTER TABLE public.clubs ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "clubs_open" ON public.clubs;
 CREATE POLICY "clubs_open" ON public.clubs FOR ALL USING (true);
@@ -274,6 +354,54 @@ CREATE POLICY "tournaments_open" ON public.tournaments FOR ALL USING (true);
 ALTER TABLE public.facility_events ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "facility_events_open" ON public.facility_events;
 CREATE POLICY "facility_events_open" ON public.facility_events FOR ALL USING (true);
+
+ALTER TABLE public.profiles REPLICA IDENTITY FULL;
+ALTER TABLE public.courts REPLICA IDENTITY FULL;
+ALTER TABLE public.reservations REPLICA IDENTITY FULL;
+ALTER TABLE public.payment_proofs REPLICA IDENTITY FULL;
+ALTER TABLE public.facility_settings REPLICA IDENTITY FULL;
+ALTER TABLE public.announcements REPLICA IDENTITY FULL;
+ALTER TABLE public.audit_logs REPLICA IDENTITY FULL;
+ALTER TABLE public.open_play_sessions REPLICA IDENTITY FULL;
+ALTER TABLE public.matchmaking_requests REPLICA IDENTITY FULL;
+ALTER TABLE public.match_results REPLICA IDENTITY FULL;
+ALTER TABLE public.clubs REPLICA IDENTITY FULL;
+ALTER TABLE public.tournaments REPLICA IDENTITY FULL;
+ALTER TABLE public.facility_events REPLICA IDENTITY FULL;
+
+DO $$
+DECLARE
+  realtime_tables TEXT[] := ARRAY[
+    'profiles',
+    'courts',
+    'reservations',
+    'payment_proofs',
+    'facility_settings',
+    'announcements',
+    'audit_logs',
+    'open_play_sessions',
+    'matchmaking_requests',
+    'match_results',
+    'clubs',
+    'tournaments',
+    'facility_events'
+  ];
+  realtime_table TEXT;
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime') THEN
+    FOREACH realtime_table IN ARRAY realtime_tables LOOP
+      IF NOT EXISTS (
+        SELECT 1
+        FROM pg_publication_tables
+        WHERE pubname = 'supabase_realtime'
+          AND schemaname = 'public'
+          AND tablename = realtime_table
+      ) THEN
+        EXECUTE format('ALTER PUBLICATION supabase_realtime ADD TABLE public.%I', realtime_table);
+      END IF;
+    END LOOP;
+  END IF;
+END $$;
 
 -- SEED FACILITY SETTINGS
 INSERT INTO public.facility_settings (id, facility_name, location, gcash_number, gcash_account_name, maya_number, maya_account_name)

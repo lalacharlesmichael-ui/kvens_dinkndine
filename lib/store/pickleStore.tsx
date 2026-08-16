@@ -427,6 +427,202 @@ const auditLogToPayload = (log: AuditLogEvent, actorId: string): DbPayload => ({
   timestamp: log.timestamp,
 });
 
+const facilitySettingsToPayload = (settings: Partial<FacilitySettings>): DbPayload => {
+  const payload: DbPayload = { id: 1 };
+  const assign = (key: string, value: unknown) => {
+    if (value !== undefined) payload[key] = value;
+  };
+
+  assign('facility_name', settings.facilityName);
+  assign('address', settings.address);
+  assign('location', settings.address);
+  assign('contact_phone', settings.contactPhone);
+  assign('gcash_number', settings.gcashNumber);
+  assign('gcash_account_name', settings.gcashAccountName);
+  assign('maya_number', settings.mayaNumber);
+  assign('maya_account_name', settings.mayaAccountName);
+  assign('bank_name', settings.bankName);
+  assign('bank_account_number', settings.bankAccountNumber);
+  assign('bank_account_name', settings.bankAccountName);
+  assign('opening_time', settings.openingTime);
+  assign('closing_time', settings.closingTime);
+  assign('peak_start_time', settings.peakStartTime);
+  assign('peak_end_time', settings.peakEndTime);
+  assign('min_booking_duration_hours', settings.minBookingDurationHours);
+  assign('max_booking_duration_hours', settings.maxBookingDurationHours);
+  assign('advance_booking_days', settings.advanceBookingDays);
+  assign('cancellation_grace_hours', settings.cancellationGraceHours);
+  assign('check_in_grace_minutes', settings.checkInGraceMinutes);
+  assign('base_hourly_rate', settings.baseHourlyRate);
+  assign('peak_multiplier', settings.peakMultiplier);
+  assign('enabled_payment_methods', settings.enabledPaymentMethods);
+  assign('cancellation_policy', settings.cancellationPolicy);
+  assign('tournament_categories', settings.tournamentCategories);
+  assign('achievements_enabled', settings.achievementsEnabled);
+
+  return payload;
+};
+
+const announcementToPayload = (announcement: Announcement): DbPayload => {
+  const payload: DbPayload = {
+    title: announcement.title,
+    content: announcement.content,
+    type: announcement.type,
+    date: announcement.date,
+    is_active: announcement.isActive,
+  };
+
+  if (isUuid(announcement.id)) {
+    payload.id = announcement.id;
+  }
+
+  return payload;
+};
+
+const matchmakingToPayload = (request: MatchmakingRequest): DbPayload => {
+  const payload: DbPayload = {
+    creator_id: request.creatorId,
+    creator_name: request.creatorName,
+    creator_avatar: request.creatorAvatar,
+    skill_level: request.skillLevel,
+    creator_level: request.creatorLevel,
+    format: request.format,
+    match_type: request.matchType,
+    preferred_date: request.preferredDate,
+    preferred_time: request.preferredTime,
+    location_barangay: request.locationBarangay,
+    club_name: request.clubName || null,
+    court_name: request.courtName || null,
+    notes: request.notes,
+    status: request.status,
+    applicants: request.applicants,
+  };
+
+  if (isUuid(request.id)) {
+    payload.id = request.id;
+  }
+
+  return payload;
+};
+
+const matchResultToPayload = (result: MatchResult): DbPayload => {
+  const payload: DbPayload = {
+    match_type: result.matchType,
+    format: result.format,
+    match_date: result.date,
+    team1: result.team1,
+    team2: result.team2,
+    winner_team: result.winnerTeam,
+    verified: result.verified,
+    submitted_by: result.submittedBy,
+  };
+
+  if (isUuid(result.id)) {
+    payload.id = result.id;
+  }
+
+  return payload;
+};
+
+const tournamentToPayload = (tournament: Tournament): DbPayload => {
+  const payload: DbPayload = {
+    name: tournament.name,
+    description: tournament.description,
+    cover_image: tournament.coverImage,
+    start_date: tournament.startDate,
+    end_date: tournament.endDate,
+    registration_deadline: tournament.registrationDeadline,
+    venue: tournament.venue,
+    categories: tournament.categories,
+    format: tournament.format,
+    max_teams: tournament.maxTeams,
+    registered_teams_count: tournament.registeredTeamsCount,
+    registered_teams: tournament.registeredTeams,
+    teams: tournament.teams,
+    entry_fee: tournament.entryFee,
+    prize_pool: tournament.prizePool,
+    prize_info: tournament.prizeInfo,
+    organizer: tournament.organizer,
+    status: tournament.status,
+    matches: tournament.matches,
+    rules: tournament.rules,
+    player_of_week_id: tournament.playerOfWeekId || null,
+    club_id: tournament.clubId || null,
+  };
+
+  if (isUuid(tournament.id)) {
+    payload.id = tournament.id;
+  }
+
+  return payload;
+};
+
+const clubToPayload = (club: Club): DbPayload => {
+  const payload: DbPayload = {
+    name: club.name,
+    slug: club.slug,
+    description: club.description,
+    logo_url: club.logoUrl,
+    banner_url: club.bannerUrl,
+    owner_name: club.ownerName,
+    location_barangay: club.locationBarangay,
+    founded_date: club.foundedDate,
+    skill_focus: club.skillFocus || 'Intermediate',
+    member_count: club.memberCount,
+    members: club.members,
+    pending_requests: club.pendingRequests,
+    requires_approval: club.requiresApproval,
+    is_joined: Boolean(club.isJoined),
+    events: club.events,
+    tournaments: club.tournaments,
+  };
+
+  if (isUuid(club.id)) {
+    payload.id = club.id;
+  }
+
+  return payload;
+};
+
+const splitEventTime = (time: string): { startTime: string; endTime: string } => {
+  const [startTime, endTime] = time.split(' - ');
+  return {
+    startTime: startTime || time || '09:00',
+    endTime: endTime || startTime || time || '10:00',
+  };
+};
+
+const facilityEventToPayload = (event: FacilityEvent): DbPayload => {
+  const { startTime, endTime } = splitEventTime(event.time);
+  const payload: DbPayload = {
+    title: event.title,
+    description: event.description,
+    event_date: event.date,
+    type: event.type,
+    cover_image: event.coverImage,
+    organizer: event.organizer,
+    time: event.time,
+    location: event.location,
+    capacity: event.capacity,
+    registered_count: event.registeredCount,
+    participants: event.participants,
+    registration_fee: event.registrationFee,
+    registration_status: event.registrationStatus,
+    start_time: startTime,
+    end_time: endTime,
+    category: event.type,
+    entry_fee: event.registrationFee,
+    max_participants: event.capacity,
+    current_participants: event.registeredCount,
+  };
+
+  if (isUuid(event.id)) {
+    payload.id = event.id;
+  }
+
+  return payload;
+};
+
 const mergeSettings = (
   current: FacilitySettings,
   incoming: Partial<FacilitySettings>
@@ -444,6 +640,129 @@ const mergeSettings = (
 
   return next;
 };
+
+type RealtimeTablePayload = {
+  eventType: 'INSERT' | 'UPDATE' | 'DELETE';
+  new: DbRow;
+  old: Partial<DbRow>;
+};
+
+const getRowString = (row: Partial<DbRow>, key: string): string => {
+  const value = row[key];
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  return '';
+};
+
+const getRowNumber = (row: Partial<DbRow>, key: string): number | undefined => {
+  const value = row[key];
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value === 'string') {
+    const parsed = Number(value);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return undefined;
+};
+
+const persistJson = <T,>(key: string, value: T): void => {
+  if (typeof localStorage === 'undefined') return;
+
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (error) {
+    reportSupabaseError(`Unable to persist ${key}`, error);
+  }
+};
+
+const upsertCollection = <T,>(
+  items: T[],
+  incoming: T,
+  matches: (item: T) => boolean
+): T[] => {
+  let didReplace = false;
+  const next: T[] = [];
+
+  items.forEach((item) => {
+    if (matches(item)) {
+      if (!didReplace) {
+        next.push(incoming);
+        didReplace = true;
+      }
+      return;
+    }
+
+    next.push(item);
+  });
+
+  return didReplace ? next : [incoming, ...items];
+};
+
+const isSameReservation = (current: Reservation, incoming: Reservation): boolean =>
+  current.id === incoming.id || current.bookingId === incoming.bookingId;
+
+const isSamePaymentProof = (current: PaymentProof, incoming: PaymentProof): boolean =>
+  current.id === incoming.id ||
+  (Boolean(current.referenceNumber) &&
+    current.referenceNumber === incoming.referenceNumber &&
+    (!current.reservationId || !incoming.reservationId || current.reservationId === incoming.reservationId));
+
+const isSameOpenPlaySession = (current: OpenPlaySession, incoming: OpenPlaySession): boolean =>
+  current.id === incoming.id ||
+  (!isUuid(current.id) &&
+    current.title === incoming.title &&
+    current.sessionDate === incoming.sessionDate &&
+    current.startTime === incoming.startTime &&
+    current.courtName === incoming.courtName);
+
+const isSameAnnouncement = (current: Announcement, incoming: Announcement): boolean =>
+  current.id === incoming.id ||
+  (!isUuid(current.id) &&
+    current.title === incoming.title &&
+    current.content === incoming.content &&
+    current.date === incoming.date);
+
+const isSameAuditLog = (current: AuditLogEvent, incoming: AuditLogEvent): boolean =>
+  current.id === incoming.id ||
+  (!isUuid(current.id) &&
+    current.actorName === incoming.actorName &&
+    current.actorRole === incoming.actorRole &&
+    current.action === incoming.action &&
+    current.details === incoming.details);
+
+const isSameClub = (current: Club, incoming: Club): boolean =>
+  current.id === incoming.id || current.slug === incoming.slug;
+
+const isSameTournament = (current: Tournament, incoming: Tournament): boolean =>
+  current.id === incoming.id ||
+  (!isUuid(current.id) &&
+    current.name === incoming.name &&
+    current.startDate === incoming.startDate &&
+    current.registrationDeadline === incoming.registrationDeadline);
+
+const isSameFacilityEvent = (current: FacilityEvent, incoming: FacilityEvent): boolean =>
+  current.id === incoming.id ||
+  (!isUuid(current.id) &&
+    current.title === incoming.title &&
+    current.date === incoming.date &&
+    current.time === incoming.time &&
+    current.location === incoming.location);
+
+const isSameMatchmakingRequest = (current: MatchmakingRequest, incoming: MatchmakingRequest): boolean =>
+  current.id === incoming.id ||
+  (!isUuid(current.id) &&
+    current.creatorId === incoming.creatorId &&
+    current.preferredDate === incoming.preferredDate &&
+    current.preferredTime === incoming.preferredTime &&
+    current.notes === incoming.notes);
+
+const isSameMatchResult = (current: MatchResult, incoming: MatchResult): boolean =>
+  current.id === incoming.id ||
+  (!isUuid(current.id) &&
+    current.submittedBy === incoming.submittedBy &&
+    current.date === incoming.date &&
+    current.matchType === incoming.matchType &&
+    current.team1.players.join('|') === incoming.team1.players.join('|') &&
+    current.team2.players.join('|') === incoming.team2.players.join('|'));
 
 export const PickleProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentUser, setCurrentUser] = useState<UserProfile>(INITIAL_USER);
@@ -602,6 +921,190 @@ export const PickleProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     restoreSession();
   }, []);
 
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+    const realtimeClient = supabase;
+
+    const subscribeToTable = (
+      table: string,
+      handler: (payload: RealtimeTablePayload) => void
+    ) => {
+      return realtimeClient
+        .channel(`picklezone:${table}`)
+        .on('postgres_changes', { event: '*', schema: 'public', table }, (payload) => {
+          handler(payload as RealtimeTablePayload);
+        })
+        .subscribe((status) => {
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            console.warn(`Realtime subscription for ${table} reported ${status}.`);
+          }
+        });
+    };
+
+    const channels = [
+      subscribeToTable('courts', (payload) => {
+        if (payload.eventType === 'DELETE') {
+          const id = getRowString(payload.old, 'id');
+          const number = getRowNumber(payload.old, 'number');
+
+          setCourts((prev) => {
+            const next = prev.filter(
+              (court) => (!id || court.id !== id) && (number === undefined || court.number !== number)
+            );
+            persistJson('pickle_courts', next);
+            return next;
+          });
+          return;
+        }
+
+        const incoming = mapCourt(payload.new);
+        setCourts((prev) => {
+          const next = upsertCollection(
+            prev,
+            incoming,
+            (court) => court.id === incoming.id || court.number === incoming.number
+          ).sort((a, b) => a.number - b.number);
+          persistJson('pickle_courts', next);
+          return next;
+        });
+      }),
+      subscribeToTable('reservations', (payload) => {
+        if (payload.eventType === 'DELETE') {
+          const id = getRowString(payload.old, 'id');
+          const bookingId = getRowString(payload.old, 'booking_id');
+          setReservations((prev) =>
+            prev.filter(
+              (reservation) =>
+                (!id || reservation.id !== id) && (!bookingId || reservation.bookingId !== bookingId)
+            )
+          );
+          return;
+        }
+
+        const incoming = mapReservation(payload.new);
+        setReservations((prev) => upsertCollection(prev, incoming, (reservation) => isSameReservation(reservation, incoming)));
+      }),
+      subscribeToTable('payment_proofs', (payload) => {
+        if (payload.eventType === 'DELETE') {
+          const id = getRowString(payload.old, 'id');
+          const reservationId = getRowString(payload.old, 'reservation_id');
+          const referenceNumber = getRowString(payload.old, 'reference_number');
+          setPaymentProofs((prev) =>
+            prev.filter(
+              (proof) =>
+                (!id || proof.id !== id) &&
+                (!reservationId || proof.reservationId !== reservationId) &&
+                (!referenceNumber || proof.referenceNumber !== referenceNumber)
+            )
+          );
+          return;
+        }
+
+        const incoming = mapPaymentProof(payload.new);
+        setPaymentProofs((prev) => upsertCollection(prev, incoming, (proof) => isSamePaymentProof(proof, incoming)));
+      }),
+      subscribeToTable('open_play_sessions', (payload) => {
+        if (payload.eventType === 'DELETE') {
+          const id = getRowString(payload.old, 'id');
+          setOpenPlaySessions((prev) => {
+            const next = prev.filter((session) => !id || session.id !== id);
+            persistJson('pickle_openplay_sessions', next);
+            return next;
+          });
+          return;
+        }
+
+        const incoming = mapOpenPlaySession(payload.new);
+        setOpenPlaySessions((prev) => {
+          const next = upsertCollection(prev, incoming, (session) => isSameOpenPlaySession(session, incoming));
+          persistJson('pickle_openplay_sessions', next);
+          return next;
+        });
+      }),
+      subscribeToTable('announcements', (payload) => {
+        if (payload.eventType === 'DELETE') {
+          const id = getRowString(payload.old, 'id');
+          setAnnouncements((prev) => prev.filter((announcement) => !id || announcement.id !== id));
+          return;
+        }
+
+        const incoming = mapAnnouncement(payload.new);
+        setAnnouncements((prev) => upsertCollection(prev, incoming, (announcement) => isSameAnnouncement(announcement, incoming)));
+      }),
+      subscribeToTable('audit_logs', (payload) => {
+        if (payload.eventType === 'DELETE') {
+          const id = getRowString(payload.old, 'id');
+          setAuditLogs((prev) => prev.filter((log) => !id || log.id !== id));
+          return;
+        }
+
+        const incoming = mapAuditLog(payload.new);
+        setAuditLogs((prev) => upsertCollection(prev, incoming, (log) => isSameAuditLog(log, incoming)));
+      }),
+      subscribeToTable('facility_settings', (payload) => {
+        if (payload.eventType === 'DELETE') return;
+        setFacilitySettings((prev) => mergeSettings(prev, mapFacilitySettings(payload.new)));
+      }),
+      subscribeToTable('clubs', (payload) => {
+        if (payload.eventType === 'DELETE') {
+          const id = getRowString(payload.old, 'id');
+          const slug = getRowString(payload.old, 'slug');
+          setClubs((prev) => prev.filter((club) => (!id || club.id !== id) && (!slug || club.slug !== slug)));
+          return;
+        }
+
+        const incoming = mapClub(payload.new);
+        setClubs((prev) => upsertCollection(prev, incoming, (club) => isSameClub(club, incoming)));
+      }),
+      subscribeToTable('tournaments', (payload) => {
+        if (payload.eventType === 'DELETE') {
+          const id = getRowString(payload.old, 'id');
+          setTournaments((prev) => prev.filter((tournament) => !id || tournament.id !== id));
+          return;
+        }
+
+        const incoming = mapTournament(payload.new);
+        setTournaments((prev) => upsertCollection(prev, incoming, (tournament) => isSameTournament(tournament, incoming)));
+      }),
+      subscribeToTable('facility_events', (payload) => {
+        if (payload.eventType === 'DELETE') {
+          const id = getRowString(payload.old, 'id');
+          setEvents((prev) => prev.filter((event) => !id || event.id !== id));
+          return;
+        }
+
+        const incoming = mapFacilityEvent(payload.new);
+        setEvents((prev) => upsertCollection(prev, incoming, (event) => isSameFacilityEvent(event, incoming)));
+      }),
+      subscribeToTable('matchmaking_requests', (payload) => {
+        if (payload.eventType === 'DELETE') {
+          const id = getRowString(payload.old, 'id');
+          setMatchmakingRequests((prev) => prev.filter((request) => !id || request.id !== id));
+          return;
+        }
+
+        const incoming = mapMatchmakingRequest(payload.new);
+        setMatchmakingRequests((prev) => upsertCollection(prev, incoming, (request) => isSameMatchmakingRequest(request, incoming)));
+      }),
+      subscribeToTable('match_results', (payload) => {
+        if (payload.eventType === 'DELETE') {
+          const id = getRowString(payload.old, 'id');
+          setMatchResults((prev) => prev.filter((result) => !id || result.id !== id));
+          return;
+        }
+
+        const incoming = mapMatchResult(payload.new);
+        setMatchResults((prev) => upsertCollection(prev, incoming, (result) => isSameMatchResult(result, incoming)));
+      }),
+    ];
+
+    return () => {
+      channels.forEach((channel) => {
+        void realtimeClient.removeChannel(channel);
+      });
+    };
+  }, []);
+
   const addAuditLog = (action: string, details: string) => {
     const log: AuditLogEvent = {
       id: createClientId('log'),
@@ -746,20 +1249,61 @@ export const PickleProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         })
         .or(`id.eq.${targetId},booking_id.eq.${targetId}`)
         .then(() => {});
+
+      supabase
+        .from('payment_proofs')
+        .update({
+          status: approved ? 'approved' : 'rejected',
+          rejection_reason: reason || null,
+          verified_at: new Date().toISOString(),
+        })
+        .or(`id.eq.${targetId},reservation_id.eq.${targetId}`)
+        .then(() => {});
     }
   };
 
   const checkInReservation = (codeOrId: string): boolean => {
-    let found = false;
+    const matchedReservation = reservations.find(
+      (reservation) =>
+        reservation.checkInCode.toLowerCase() === codeOrId.toLowerCase() ||
+        reservation.bookingId.toLowerCase() === codeOrId.toLowerCase() ||
+        reservation.id === codeOrId
+    );
+
+    if (!matchedReservation) return false;
+
     setReservations((prev) => prev.map((r) => {
-      if (r.checkInCode.toLowerCase() === codeOrId.toLowerCase() || r.bookingId.toLowerCase() === codeOrId.toLowerCase()) { found = true; return { ...r, bookingStatus: 'checked_in' }; }
+      if (r.id === matchedReservation.id) { return { ...r, bookingStatus: 'checked_in' }; }
       return r;
     }));
-    return found;
+
+    if (isSupabaseConfigured && supabase) {
+      void supabase
+        .from('reservations')
+        .update({ booking_status: 'checked_in' })
+        .or(`id.eq.${matchedReservation.id},booking_id.eq.${matchedReservation.bookingId},check_in_code.eq.${matchedReservation.checkInCode}`);
+    }
+
+    return true;
   };
 
   const cancelReservation = (id: string) => {
-    setReservations((prev) => prev.map((r) => r.id === id ? { ...r, bookingStatus: 'cancelled', paymentStatus: 'refunded' } : r));
+    const matchedReservation = reservations.find((reservation) => reservation.id === id || reservation.bookingId === id);
+
+    setReservations((prev) =>
+      prev.map((r) =>
+        r.id === id || r.bookingId === id
+          ? { ...r, bookingStatus: 'cancelled', paymentStatus: 'refunded' }
+          : r
+      )
+    );
+
+    if (matchedReservation && isSupabaseConfigured && supabase) {
+      void supabase
+        .from('reservations')
+        .update({ booking_status: 'cancelled', payment_status: 'refunded' })
+        .or(`id.eq.${matchedReservation.id},booking_id.eq.${matchedReservation.bookingId}`);
+    }
   };
 
   const joinOpenPlay = (sessionId: string, category: string = 'Open Rotation'): boolean => {
@@ -849,17 +1393,30 @@ export const PickleProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const joinOpenPlayWaitlist = (sessionId: string): boolean => {
     let success = false;
+    let updatedSession: OpenPlaySession | null = null;
     setOpenPlaySessions((prev) => {
       const next = prev.map((s) => {
         if (s.id === sessionId && !s.waitlistIds.includes(currentUser.id)) {
           success = true;
-          return { ...s, waitlistIds: [...s.waitlistIds, currentUser.id], waitlistAvatars: [...s.waitlistAvatars, currentUser.avatarUrl] };
+          updatedSession = { ...s, waitlistIds: [...s.waitlistIds, currentUser.id], waitlistAvatars: [...s.waitlistAvatars, currentUser.avatarUrl] };
+          return updatedSession;
         }
         return s;
       });
       localStorage.setItem('pickle_openplay_sessions', JSON.stringify(next));
       return next;
     });
+
+    if (updatedSession && isSupabaseConfigured && supabase) {
+      void supabase
+        .from('open_play_sessions')
+        .update({
+          waitlist_ids: (updatedSession as OpenPlaySession).waitlistIds,
+          waitlist_avatars: (updatedSession as OpenPlaySession).waitlistAvatars,
+        })
+        .eq('id', sessionId);
+    }
+
     return success;
   };
 
@@ -1013,41 +1570,99 @@ export const PickleProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const createMatchmakingRequest = (req: Omit<MatchmakingRequest, 'id' | 'creatorId' | 'creatorName' | 'creatorAvatar' | 'skillLevel' | 'creatorLevel' | 'status' | 'applicants'>) => {
     const newReq: MatchmakingRequest = { ...req, id: `mm-${Date.now()}`, creatorId: currentUser.id, creatorName: currentUser.fullName, creatorAvatar: currentUser.avatarUrl, skillLevel: currentUser.skillLevel, creatorLevel: currentUser.playingLevel, status: 'Open', applicants: [] };
     setMatchmakingRequests((prev) => [newReq, ...prev]);
+
+    void insertRow('matchmaking_requests', matchmakingToPayload(newReq)).then((stored) => {
+      const persistedId = stored ? getString(stored, 'id') : '';
+      if (persistedId) {
+        setMatchmakingRequests((prev) =>
+          prev.map((request) => (isSameMatchmakingRequest(request, newReq) ? { ...request, id: persistedId } : request))
+        );
+      }
+    });
   };
 
   const applyToMatchmaking = (requestId: string) => {
+    let updatedRequest: MatchmakingRequest | null = null;
     setMatchmakingRequests((prev) => prev.map((r) => {
       if (r.id === requestId && !r.applicants.some((a) => a.userId === currentUser.id)) {
-        return { ...r, applicants: [...r.applicants, { userId: currentUser.id, name: currentUser.fullName, avatar: currentUser.avatarUrl, status: 'pending' }] };
+        updatedRequest = { ...r, applicants: [...r.applicants, { userId: currentUser.id, name: currentUser.fullName, avatar: currentUser.avatarUrl, status: 'pending' }] };
+        return updatedRequest;
       }
       return r;
     }));
+
+    if (updatedRequest && isSupabaseConfigured && supabase) {
+      void supabase
+        .from('matchmaking_requests')
+        .update({ applicants: (updatedRequest as MatchmakingRequest).applicants })
+        .eq('id', requestId);
+    }
   };
 
   const cancelMatchRequest = (requestId: string) => {
     setMatchmakingRequests((prev) => prev.map((r) => r.id === requestId ? { ...r, status: 'Cancelled' } : r));
+
+    if (isSupabaseConfigured && supabase) {
+      void supabase
+        .from('matchmaking_requests')
+        .update({ status: 'Cancelled' })
+        .eq('id', requestId);
+    }
   };
 
   const registerForEvent = (eventId: string) => {
+    let updatedEvent: FacilityEvent | null = null;
     setEvents((prev) => prev.map((ev) => {
       if (ev.id === eventId && !ev.participants.some((p) => p.id === currentUser.id)) {
-        return { ...ev, registeredCount: ev.registeredCount + 1, participants: [...ev.participants, { id: currentUser.id, name: currentUser.fullName, avatar: currentUser.avatarUrl }], registrationStatus: ev.registeredCount + 1 >= ev.capacity ? 'Full' : 'Registered' };
+        updatedEvent = { ...ev, registeredCount: ev.registeredCount + 1, participants: [...ev.participants, { id: currentUser.id, name: currentUser.fullName, avatar: currentUser.avatarUrl }], registrationStatus: ev.registeredCount + 1 >= ev.capacity ? 'Full' : 'Registered' };
+        return updatedEvent;
       }
       return ev;
     }));
+
+    if (updatedEvent && isSupabaseConfigured && supabase) {
+      void supabase
+        .from('facility_events')
+        .update({
+          registered_count: (updatedEvent as FacilityEvent).registeredCount,
+          participants: (updatedEvent as FacilityEvent).participants,
+          registration_status: (updatedEvent as FacilityEvent).registrationStatus,
+          current_participants: (updatedEvent as FacilityEvent).registeredCount,
+        })
+        .eq('id', eventId);
+    }
   };
 
   const createEvent = (event: Omit<FacilityEvent, 'id' | 'registeredCount' | 'participants' | 'registrationStatus'>) => {
     const newEv: FacilityEvent = { ...event, id: `ev-${Date.now()}`, registeredCount: 0, participants: [], registrationStatus: 'Open' };
     setEvents((prev) => [newEv, ...prev]);
+
+    void insertRow('facility_events', facilityEventToPayload(newEv)).then((stored) => {
+      const persistedId = stored ? getString(stored, 'id') : '';
+      if (persistedId) {
+        setEvents((prev) =>
+          prev.map((eventItem) => (isSameFacilityEvent(eventItem, newEv) ? { ...eventItem, id: persistedId } : eventItem))
+        );
+      }
+    });
   };
 
   const submitMatchResult = (result: Omit<MatchResult, 'id' | 'verified' | 'submittedBy'>) => {
     const newResult: MatchResult = { ...result, id: `mr-${Date.now()}`, verified: true, submittedBy: currentUser.fullName };
     setMatchResults((prev) => [newResult, ...prev]);
+
+    void insertRow('match_results', matchResultToPayload(newResult)).then((stored) => {
+      const persistedId = stored ? getString(stored, 'id') : '';
+      if (persistedId) {
+        setMatchResults((prev) =>
+          prev.map((matchResult) => (isSameMatchResult(matchResult, newResult) ? { ...matchResult, id: persistedId } : matchResult))
+        );
+      }
+    });
   };
 
   const updateTournamentMatchScore = (tournamentId: string, matchId: string, score1: number, score2: number) => {
+    let updatedTournament: Tournament | null = null;
     setTournaments((prev) => prev.map((t) => {
       if (t.id !== tournamentId) return t;
       const updatedMatches = t.matches.map((m) => {
@@ -1067,9 +1682,17 @@ export const PickleProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         }
         return updated;
       });
-      return { ...t, matches: updatedMatches };
+      updatedTournament = { ...t, matches: updatedMatches };
+      return updatedTournament;
     }));
     addAuditLog('Score Updated', `Match ${matchId} scored ${score1}-${score2}`);
+
+    if (updatedTournament && isSupabaseConfigured && supabase) {
+      void supabase
+        .from('tournaments')
+        .update({ matches: (updatedTournament as Tournament).matches })
+        .eq('id', tournamentId);
+    }
   };
 
   const assignMatchToCourt = (tournamentId: string, matchId: string, courtId: string, courtName: string, scheduledTime: string): boolean => {
@@ -1084,28 +1707,60 @@ export const PickleProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     });
     if (conflict) return false;
 
+    let updatedTournament: Tournament | null = null;
     setTournaments((prev) => prev.map((t) => {
       if (t.id !== tournamentId) return t;
-      return { ...t, matches: t.matches.map((m) => m.id === matchId ? { ...m, courtId, courtName, scheduledTime } : m) };
+      updatedTournament = { ...t, matches: t.matches.map((m) => m.id === matchId ? { ...m, courtId, courtName, scheduledTime } : m) };
+      return updatedTournament;
     }));
     addAuditLog('Court Assigned', `Match ${matchId} assigned to ${courtName} at ${scheduledTime}`);
+
+    if (updatedTournament && isSupabaseConfigured && supabase) {
+      void supabase
+        .from('tournaments')
+        .update({ matches: (updatedTournament as Tournament).matches })
+        .eq('id', tournamentId);
+    }
+
     return true;
   };
 
   const registerTeamForTournament = (tournamentId: string, team: Omit<TournamentTeam, 'id' | 'registeredAt'>) => {
     const newTeam: TournamentTeam = { ...team, id: `team-${Date.now()}`, registeredAt: new Date().toISOString() };
+    let updatedTournament: Tournament | null = null;
     setTournaments((prev) => prev.map((t) => {
       if (t.id !== tournamentId) return t;
-      return { ...t, teams: [...t.teams, newTeam], registeredTeamsCount: t.registeredTeamsCount + 1, registeredTeams: [...t.registeredTeams, team.teamName] };
+      updatedTournament = { ...t, teams: [...t.teams, newTeam], registeredTeamsCount: t.registeredTeamsCount + 1, registeredTeams: [...t.registeredTeams, team.teamName] };
+      return updatedTournament;
     }));
+
+    if (updatedTournament && isSupabaseConfigured && supabase) {
+      void supabase
+        .from('tournaments')
+        .update({
+          teams: (updatedTournament as Tournament).teams,
+          registered_teams_count: (updatedTournament as Tournament).registeredTeamsCount,
+          registered_teams: (updatedTournament as Tournament).registeredTeams,
+        })
+        .eq('id', tournamentId);
+    }
   };
 
   const updateTeamRegistrationStatus = (tournamentId: string, teamId: string, status: TournamentTeam['registrationStatus']) => {
+    let updatedTournament: Tournament | null = null;
     setTournaments((prev) => prev.map((t) => {
       if (t.id !== tournamentId) return t;
-      return { ...t, teams: t.teams.map((tm) => tm.id === teamId ? { ...tm, registrationStatus: status } : tm) };
+      updatedTournament = { ...t, teams: t.teams.map((tm) => tm.id === teamId ? { ...tm, registrationStatus: status } : tm) };
+      return updatedTournament;
     }));
     addAuditLog('Registration Updated', `Team ${teamId} status changed to ${status}`);
+
+    if (updatedTournament && isSupabaseConfigured && supabase) {
+      void supabase
+        .from('tournaments')
+        .update({ teams: (updatedTournament as Tournament).teams })
+        .eq('id', tournamentId);
+    }
   };
 
   const createTournament = (tournament: Omit<Tournament, 'id' | 'registeredTeamsCount' | 'registeredTeams' | 'teams' | 'matches' | 'status'>) => {
@@ -1124,13 +1779,33 @@ export const PickleProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     };
     setTournaments((prev) => [newTour, ...prev]);
     addAuditLog('Tournament Created', `"${tournament.name}" published`);
+
+    void insertRow('tournaments', tournamentToPayload(newTour)).then((stored) => {
+      const persistedId = stored ? getString(stored, 'id') : '';
+      if (persistedId) {
+        setTournaments((prev) =>
+          prev.map((tournamentItem) => (isSameTournament(tournamentItem, newTour) ? { ...tournamentItem, id: persistedId } : tournamentItem))
+        );
+      }
+    });
   };
 
   const addCustomCategory = (categoryName: string) => {
-    setFacilitySettings((prev) => ({ ...prev, tournamentCategories: prev.tournamentCategories.includes(categoryName) ? prev.tournamentCategories : [...prev.tournamentCategories, categoryName] }));
+    const nextCategories = facilitySettings.tournamentCategories.includes(categoryName)
+      ? facilitySettings.tournamentCategories
+      : [...facilitySettings.tournamentCategories, categoryName];
+
+    setFacilitySettings((prev) => ({ ...prev, tournamentCategories: nextCategories }));
+
+    if (isSupabaseConfigured && supabase) {
+      void supabase
+        .from('facility_settings')
+        .upsert(facilitySettingsToPayload({ tournamentCategories: nextCategories }), { onConflict: 'id' });
+    }
   };
 
   const generateBrackets = (tournamentId: string) => {
+    let updatedTournament: Tournament | null = null;
     setTournaments((prev) => prev.map((t) => {
       if (t.id !== tournamentId) return t;
       const teams = [...t.registeredTeams];
@@ -1143,42 +1818,87 @@ export const PickleProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       newMatches.push({ id: `gen-m${matchId++}`, round: 2, matchNumber: 1, player1: 'Winner QF1', player2: 'Winner QF2', score1: 0, score2: 0, status: 'scheduled', scheduledTime: 'TBD' });
       // finals
       newMatches.push({ id: `gen-m${matchId++}`, round: 3, matchNumber: 1, player1: 'Winner SF1', player2: 'Winner SF2', score1: 0, score2: 0, status: 'scheduled', scheduledTime: 'TBD' });
-      return { ...t, matches: newMatches };
+      updatedTournament = { ...t, matches: newMatches };
+      return updatedTournament;
     }));
+
+    if (updatedTournament && isSupabaseConfigured && supabase) {
+      void supabase
+        .from('tournaments')
+        .update({ matches: (updatedTournament as Tournament).matches })
+        .eq('id', tournamentId);
+    }
   };
 
   const toggleJoinClub = (clubId: string) => {
+    let updatedClub: Club | null = null;
     setClubs((prev) => prev.map((c) => {
       if (c.id !== clubId) return c;
       const joined = !c.isJoined;
       if (joined && c.requiresApproval) {
-        return { ...c, pendingRequests: [...c.pendingRequests, { userId: currentUser.id, name: currentUser.fullName, avatar: currentUser.avatarUrl, requestedAt: new Date().toISOString().split('T')[0] }] };
+        updatedClub = { ...c, pendingRequests: [...c.pendingRequests, { userId: currentUser.id, name: currentUser.fullName, avatar: currentUser.avatarUrl, requestedAt: new Date().toISOString().split('T')[0] }] };
+        return updatedClub;
       }
       const members: ClubMember[] = joined
         ? [...c.members, { id: currentUser.id, name: currentUser.fullName, avatar: currentUser.avatarUrl, role: 'Member', skillLevel: currentUser.skillLevel, status: 'active', joinedAt: new Date().toISOString().split('T')[0] }]
         : c.members.filter((m) => m.id !== currentUser.id);
-      return { ...c, isJoined: joined, memberCount: joined ? c.memberCount + 1 : Math.max(0, c.memberCount - 1), members };
+      updatedClub = { ...c, isJoined: joined, memberCount: joined ? c.memberCount + 1 : Math.max(0, c.memberCount - 1), members };
+      return updatedClub;
     }));
+
+    if (updatedClub && isSupabaseConfigured && supabase) {
+      void supabase
+        .from('clubs')
+        .update({
+          member_count: (updatedClub as Club).memberCount,
+          members: (updatedClub as Club).members,
+          pending_requests: (updatedClub as Club).pendingRequests,
+          is_joined: Boolean((updatedClub as Club).isJoined),
+        })
+        .eq('id', clubId);
+    }
   };
 
   const approveClubMember = (clubId: string, userId: string) => {
+    let updatedClub: Club | null = null;
     setClubs((prev) => prev.map((c) => {
       if (c.id !== clubId) return c;
       const req = c.pendingRequests.find((r) => r.userId === userId);
       if (!req) return c;
-      return {
+      updatedClub = {
         ...c,
         memberCount: c.memberCount + 1,
         pendingRequests: c.pendingRequests.filter((r) => r.userId !== userId),
         members: [...c.members, { id: req.userId, name: req.name, avatar: req.avatar, role: 'Member', status: 'active', joinedAt: new Date().toISOString().split('T')[0] }],
       };
+      return updatedClub;
     }));
+
+    if (updatedClub && isSupabaseConfigured && supabase) {
+      void supabase
+        .from('clubs')
+        .update({
+          member_count: (updatedClub as Club).memberCount,
+          members: (updatedClub as Club).members,
+          pending_requests: (updatedClub as Club).pendingRequests,
+        })
+        .eq('id', clubId);
+    }
   };
 
   const createClub = (club: Omit<Club, 'id' | 'memberCount' | 'members' | 'slug' | 'pendingRequests' | 'events' | 'tournaments'>) => {
     const newClub: Club = { ...club, id: createClientId('club'), slug: club.name.toLowerCase().replace(/\s+/g, '-'), memberCount: 1, isJoined: true, pendingRequests: [], events: [], tournaments: [], members: [{ id: currentUser.id, name: currentUser.fullName, avatar: currentUser.avatarUrl, role: 'Owner', skillLevel: currentUser.skillLevel, status: 'active', joinedAt: new Date().toISOString().split('T')[0] }] };
     setClubs((prev) => [newClub, ...prev]);
     awardAchievement(currentUser.id, 'club_founder');
+
+    void insertRow('clubs', clubToPayload(newClub)).then((stored) => {
+      const persistedId = stored ? getString(stored, 'id') : '';
+      if (persistedId) {
+        setClubs((prev) =>
+          prev.map((clubItem) => (isSameClub(clubItem, newClub) ? { ...clubItem, id: persistedId } : clubItem))
+        );
+      }
+    });
   };
 
   const updateUserProfile = (profile: Partial<UserProfile>) => {
@@ -1322,11 +2042,26 @@ export const PickleProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const updateFacilitySettings = (settings: Partial<FacilitySettings>) => {
     setFacilitySettings((prev) => ({ ...prev, ...settings }));
+
+    if (isSupabaseConfigured && supabase) {
+      void supabase
+        .from('facility_settings')
+        .upsert(facilitySettingsToPayload(settings), { onConflict: 'id' });
+    }
   };
 
   const addAnnouncement = (announcement: Omit<Announcement, 'id' | 'date'>) => {
     const newAnn: Announcement = { ...announcement, id: `ann-${Date.now()}`, date: new Date().toISOString().split('T')[0] };
     setAnnouncements((prev) => [newAnn, ...prev]);
+
+    void insertRow('announcements', announcementToPayload(newAnn)).then((stored) => {
+      const persistedId = stored ? getString(stored, 'id') : '';
+      if (persistedId) {
+        setAnnouncements((prev) =>
+          prev.map((current) => (isSameAnnouncement(current, newAnn) ? { ...current, id: persistedId } : current))
+        );
+      }
+    });
   };
 
   const markNotificationRead = (id: string) => {
