@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { AppImage } from './AppImage';
 
 interface LogoProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
@@ -32,7 +33,7 @@ export const Logo: React.FC<LogoProps> = ({
       } ${className}`}
     >
       <div className={`relative shrink-0 overflow-hidden ring-2 ring-[#84d422]/50 shadow-[0_0_18px_rgba(132,212,34,0.35)] transition-transform duration-300 ${onClick ? 'group-hover:scale-105' : ''} ${current.img}`}>
-        <img
+        <AppImage
           src="/dinkndine.jpg"
           alt="KVENZ PLACE Logo"
           className="w-full h-full object-cover bg-[#090e12]"

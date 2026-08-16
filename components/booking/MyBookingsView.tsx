@@ -13,13 +13,14 @@ import {
   CheckCircle2,
   XCircle,
   PlusCircle,
-  Tag,
   CreditCard,
 } from 'lucide-react';
 
+type BookingFilter = 'all' | 'confirmed' | 'pending' | 'cancelled';
+
 export const MyBookingsView: React.FC = () => {
   const { currentUser, reservations, cancelReservation, setActiveTab } = usePickle();
-  const [filter, setFilter] = useState<'all' | 'confirmed' | 'pending' | 'cancelled'>('all');
+  const [filter, setFilter] = useState<BookingFilter>('all');
   const [selectedPass, setSelectedPass] = useState<Reservation | null>(null);
 
   // Filter reservations for current user
@@ -73,7 +74,7 @@ export const MyBookingsView: React.FC = () => {
         ].map((tab) => (
           <button
             key={tab.id}
-            onClick={() => setFilter(tab.id as any)}
+            onClick={() => setFilter(tab.id as BookingFilter)}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
               filter === tab.id
                 ? 'bg-[#84d422] text-[#080c0f] font-extrabold shadow-md'
@@ -91,7 +92,7 @@ export const MyBookingsView: React.FC = () => {
           <Calendar className="w-12 h-12 text-slate-600 mx-auto" />
           <h3 className="text-lg font-bold text-slate-300">No Reservations Found</h3>
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            You don't have any bookings matching this filter. Select a date and court to reserve your pickleball time slot.
+            You do not have any bookings matching this filter. Select a date and court to reserve your pickleball time slot.
           </p>
           <button
             onClick={() => setActiveTab('courts')}

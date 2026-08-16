@@ -2,8 +2,9 @@
 
 import React, { useState } from 'react';
 import { usePickle } from '../../lib/store/pickleStore';
-import { PlayerRanking, RankingCategory } from '../../lib/types';
-import { Award, Trophy, Star, TrendingUp, ShieldCheck, User } from 'lucide-react';
+import { MatchResult, RankingCategory } from '../../lib/types';
+import { AppImage } from '../common/AppImage';
+import { Award, Trophy, TrendingUp, ShieldCheck } from 'lucide-react';
 
 const RANK_CATEGORIES: RankingCategory[] = ['Overall', 'Singles', 'Doubles', 'Weekly', 'Monthly', 'Tournament'];
 
@@ -74,7 +75,7 @@ export const LeaderboardView: React.FC = () => {
       {potw && (
         <div className="bg-gradient-to-r from-[#facc15]/15 via-[#111820] to-transparent rounded-3xl border border-[#facc15]/40 p-6 flex items-center gap-6 shadow-xl">
           <div className="relative">
-            <img src={potw.avatarUrl} alt={potw.playerName} className="w-20 h-20 rounded-2xl object-cover ring-4 ring-[#facc15]/60" />
+            <AppImage src={potw.avatarUrl} alt={potw.playerName} className="w-20 h-20 rounded-2xl object-cover ring-4 ring-[#facc15]/60" />
             <span className="absolute -top-2 -right-2 text-2xl">⭐</span>
           </div>
           <div className="flex-1">
@@ -124,7 +125,7 @@ export const LeaderboardView: React.FC = () => {
                     </td>
                     <td className="py-4 px-4">
                       <div className="flex items-center gap-3">
-                        <img src={player.avatarUrl} alt={player.playerName} className="w-9 h-9 rounded-xl object-cover ring-2 ring-slate-700" />
+                        <AppImage src={player.avatarUrl} alt={player.playerName} className="w-9 h-9 rounded-xl object-cover ring-2 ring-slate-700" />
                         <div>
                           <p className="font-bold text-white">{player.playerName}</p>
                           {isMe && <span className="text-[10px] text-[#84d422] font-extrabold">You</span>}
@@ -187,12 +188,12 @@ export const LeaderboardView: React.FC = () => {
             <form onSubmit={handleSubmit} className="space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div><label className="block text-slate-300 font-semibold mb-1">Format</label>
-                  <select value={format} onChange={(e) => setFormat(e.target.value as any)} className="w-full bg-[#090e12] border border-slate-700 rounded-xl px-3 py-2 text-white">
+                  <select value={format} onChange={(e) => setFormat(e.target.value as MatchResult['format'])} className="w-full bg-[#090e12] border border-slate-700 rounded-xl px-3 py-2 text-white">
                     <option value="Doubles">Doubles</option><option value="Singles">Singles</option>
                   </select>
                 </div>
                 <div><label className="block text-slate-300 font-semibold mb-1">Match Type</label>
-                  <select value={matchType} onChange={(e) => setMatchType(e.target.value as any)} className="w-full bg-[#090e12] border border-slate-700 rounded-xl px-3 py-2 text-white font-bold">
+                  <select value={matchType} onChange={(e) => setMatchType(e.target.value as MatchResult['matchType'])} className="w-full bg-[#090e12] border border-slate-700 rounded-xl px-3 py-2 text-white font-bold">
                     <option value="Competitive">Competitive</option><option value="Casual">Casual</option><option value="Tournament">Tournament</option>
                   </select>
                 </div>
@@ -233,4 +234,3 @@ export const LeaderboardView: React.FC = () => {
     </div>
   );
 };
-

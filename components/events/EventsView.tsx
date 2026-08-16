@@ -2,8 +2,9 @@
 
 import React, { useState } from 'react';
 import { usePickle } from '../../lib/store/pickleStore';
-import { EventType, FacilityEvent } from '../../lib/types';
-import { Calendar, Clock, MapPin, Users, Plus, CheckCircle2, Trophy, Sparkles, Tag, UserPlus } from 'lucide-react';
+import { EventType } from '../../lib/types';
+import { AppImage } from '../common/AppImage';
+import { Calendar, Clock, MapPin, Plus, CheckCircle2, UserPlus } from 'lucide-react';
 
 export const EventsView: React.FC = () => {
   const { events, registerForEvent, createEvent, currentUser } = usePickle();
@@ -16,13 +17,11 @@ export const EventsView: React.FC = () => {
   const [type, setType] = useState<EventType>('Social Play');
   const [description, setDescription] = useState<string>('');
   const [date, setDate] = useState<string>(new Date().toISOString().split('T')[0]);
-  const [time, setTime] = useState<string>('09:00 AM - 11:00 AM');
-  const [location, setLocation] = useState<string>('Court 1 - Championship Indoor');
   const [capacity, setCapacity] = useState<number>(20);
   const [registrationFee, setRegistrationFee] = useState<number>(200);
-  const [coverImage, setCoverImage] = useState<string>(
-    'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&q=80&w=800'
-  );
+  const time = '09:00 AM - 11:00 AM';
+  const location = 'Court 1 - Championship Indoor';
+  const coverImage = 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&q=80&w=800';
 
   const filteredEvents = events.filter((ev) => {
     if (typeFilter === 'All') return true;
@@ -108,7 +107,7 @@ export const EventsView: React.FC = () => {
             >
               {/* Cover Image & Category Badge */}
               <div className="relative h-48 overflow-hidden group">
-                <img
+                <AppImage
                   src={ev.coverImage}
                   alt={ev.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

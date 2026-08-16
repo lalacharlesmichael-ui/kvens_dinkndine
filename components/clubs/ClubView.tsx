@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import { usePickle } from '../../lib/store/pickleStore';
 import { Club, SkillLevel } from '../../lib/types';
-import { Users, MapPin, Plus, CheckCircle2, Clock, Star, UserPlus, UserMinus, ShieldCheck, Crown } from 'lucide-react';
+import { AppImage } from '../common/AppImage';
+import { Users, MapPin, Plus, CheckCircle2, Clock, UserPlus, UserMinus, ShieldCheck } from 'lucide-react';
 
 const ROLE_COLORS: Record<string, string> = {
   Owner: 'text-[#facc15] bg-[#facc15]/10 border-[#facc15]/30',
@@ -97,7 +98,7 @@ export const ClubView: React.FC = () => {
           <div className="flex flex-wrap gap-3">
             {myClubs.map((c) => (
               <button key={c.id} onClick={() => setSelectedClub(c)} className={`px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 transition-all border ${selectedClub?.id === c.id ? 'bg-[#84d422] text-[#080c0f] border-[#84d422]' : 'bg-[#111820] text-slate-200 border-slate-800 hover:border-[#84d422]/40'}`}>
-                <img src={c.logoUrl} alt="" className="w-6 h-6 rounded-lg object-cover" />
+                <AppImage src={c.logoUrl} alt="" className="w-6 h-6 rounded-lg object-cover" />
                 {c.name}
               </button>
             ))}
@@ -109,10 +110,10 @@ export const ClubView: React.FC = () => {
       {club && (
         <div className="bg-[#111820] rounded-3xl border border-slate-800 overflow-hidden shadow-2xl">
           <div className="relative h-40 overflow-hidden">
-            <img src={club.bannerUrl} alt={club.name} className="w-full h-full object-cover" />
+            <AppImage src={club.bannerUrl} alt={club.name} className="w-full h-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#111820] via-[#111820]/50 to-transparent" />
             <div className="absolute bottom-4 left-5 flex items-end gap-4">
-              <img src={club.logoUrl} alt="" className="w-16 h-16 rounded-2xl object-cover ring-4 ring-[#111820] shadow-xl" />
+              <AppImage src={club.logoUrl} alt="" className="w-16 h-16 rounded-2xl object-cover ring-4 ring-[#111820] shadow-xl" />
               <div>
                 <h3 className="text-2xl font-black text-white">{club.name}</h3>
                 <p className="text-xs text-slate-300 flex items-center gap-1"><MapPin className="w-3 h-3 text-[#84d422]" /> {club.locationBarangay}</p>
@@ -138,7 +139,7 @@ export const ClubView: React.FC = () => {
                 {club.pendingRequests.map((req) => (
                   <div key={req.userId} className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <img src={req.avatar} alt="" className="w-8 h-8 rounded-lg object-cover" />
+                    <AppImage src={req.avatar} alt="" className="w-8 h-8 rounded-lg object-cover" />
                       <span className="text-xs font-bold text-white">{req.name}</span>
                       <span className="text-[10px] text-slate-400">{req.requestedAt}</span>
                     </div>
@@ -156,7 +157,7 @@ export const ClubView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {club.members.map((m) => (
                   <div key={m.id} className="flex items-center gap-3 p-3 bg-[#090e12] rounded-2xl border border-slate-800 text-xs">
-                    <img src={m.avatar} alt="" className="w-10 h-10 rounded-xl object-cover ring-2 ring-slate-700" />
+                  <AppImage src={m.avatar} alt="" className="w-10 h-10 rounded-xl object-cover ring-2 ring-slate-700" />
                     <div className="flex-1 min-w-0">
                       <p className="font-bold text-white truncate">{m.name}</p>
                       <p className="text-slate-400">Joined {m.joinedAt || '—'}</p>
@@ -180,10 +181,10 @@ export const ClubView: React.FC = () => {
             <div key={c.id} className="bg-[#111820] rounded-3xl border border-slate-800 overflow-hidden hover:border-[#84d422]/50 transition-all shadow-xl flex flex-col">
               {/* Banner */}
               <div className="relative h-32 overflow-hidden cursor-pointer group" onClick={() => setSelectedClub(c)}>
-                <img src={c.bannerUrl} alt={c.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                  <AppImage src={c.bannerUrl} alt={c.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#111820] via-transparent to-transparent" />
                 <div className="absolute bottom-3 left-3 flex items-end gap-3">
-                  <img src={c.logoUrl} alt="" className="w-12 h-12 rounded-xl object-cover ring-2 ring-[#111820]" />
+                    <AppImage src={c.logoUrl} alt="" className="w-12 h-12 rounded-xl object-cover ring-2 ring-[#111820]" />
                   <div>
                     <h4 className="font-black text-white text-base">{c.name}</h4>
                     <p className="text-[10px] text-slate-300 flex items-center gap-1"><MapPin className="w-3 h-3 text-[#84d422]" /> {c.locationBarangay}</p>
@@ -274,4 +275,3 @@ export const ClubView: React.FC = () => {
     </div>
   );
 };
-

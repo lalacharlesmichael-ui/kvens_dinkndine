@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import { usePickle } from '../../lib/store/pickleStore';
 import { Tournament, TournamentMatch, TournamentTeam } from '../../lib/types';
-import { Trophy, Calendar, Users, Plus, CheckCircle2, Sparkles, MapPin, Clock, ChevronRight, ShieldCheck, UserPlus, GitBranch, Eye, BarChart2 } from 'lucide-react';
+import { AppImage } from '../common/AppImage';
+import { Trophy, Plus, CheckCircle2, Sparkles, MapPin, Clock, GitBranch } from 'lucide-react';
 
 const STATUS_COLORS: Record<string, string> = {
   Pending: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
@@ -173,7 +174,7 @@ export const TournamentBracketView: React.FC = () => {
         <div className="bg-slate-900/90 rounded-3xl border border-slate-800 overflow-hidden shadow-xl">
           {/* Cover */}
           <div className="relative h-56 overflow-hidden">
-            <img src={t.coverImage} alt={t.name} className="w-full h-full object-cover" />
+            <AppImage src={t.coverImage} alt={t.name} className="w-full h-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/50 to-transparent" />
             <div className="absolute bottom-5 left-6 right-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
               <div>
@@ -314,8 +315,8 @@ export const TournamentBracketView: React.FC = () => {
                     <div key={team.id} className="p-4 bg-slate-950 rounded-2xl border border-slate-800 flex items-center justify-between flex-wrap gap-3">
                       <div className="flex items-center gap-4">
                         <div className="flex -space-x-2">
-                          {team.playerA.avatar && <img src={team.playerA.avatar} className="w-8 h-8 rounded-full ring-2 ring-slate-900 object-cover" alt="" />}
-                          {team.playerB?.avatar && <img src={team.playerB.avatar} className="w-8 h-8 rounded-full ring-2 ring-slate-900 object-cover" alt="" />}
+                          {team.playerA.avatar && <AppImage src={team.playerA.avatar} className="w-8 h-8 rounded-full ring-2 ring-slate-900 object-cover" alt="" />}
+                          {team.playerB?.avatar && <AppImage src={team.playerB.avatar} className="w-8 h-8 rounded-full ring-2 ring-slate-900 object-cover" alt="" />}
                         </div>
                         <div>
                           <p className="font-black text-white text-sm">{team.teamName}</p>
@@ -432,7 +433,7 @@ export const TournamentBracketView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-400 mb-1 font-semibold">Format</label>
-                  <select value={regForm.format} onChange={(e) => setRegForm({ ...regForm, format: e.target.value as any })} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold">
+                  <select value={regForm.format} onChange={(e) => setRegForm({ ...regForm, format: e.target.value as TournamentTeam['format'] })} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold">
                     <option value="Singles">Singles</option>
                     <option value="Doubles">Doubles</option>
                   </select>
@@ -497,7 +498,7 @@ export const TournamentBracketView: React.FC = () => {
                 </div>
                 <div>
                   <label className="block text-slate-300 font-semibold mb-1">Format</label>
-                  <select value={form.format} onChange={(e) => setForm({ ...form, format: e.target.value as any })} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold">
+                  <select value={form.format} onChange={(e) => setForm({ ...form, format: e.target.value as Tournament['format'] })} className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold">
                     <option>Single Elimination</option>
                     <option>Round Robin</option>
                     <option>Knockout</option>

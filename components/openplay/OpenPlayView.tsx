@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { usePickle } from '../../lib/store/pickleStore';
 import { OpenPlaySession, SkillLevel } from '../../lib/types';
-import { Users, Clock, Calendar, Trophy, Plus, CheckCircle2, UserPlus, UserMinus, UserCheck, ShieldCheck, Mail, Info } from 'lucide-react';
+import { Users, Clock, Calendar, Plus, CheckCircle2, UserPlus, UserMinus, Mail } from 'lucide-react';
 
 export const OpenPlayView: React.FC = () => {
   const {
@@ -388,6 +388,20 @@ export const OpenPlayView: React.FC = () => {
                     className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Format Type</label>
+                <select
+                  value={formatType}
+                  onChange={(e) => setFormatType(e.target.value as OpenPlaySession['formatType'])}
+                  className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold"
+                >
+                  <option value="Open Rotation">Open Rotation</option>
+                  <option value="King of the Court">King of the Court</option>
+                  <option value="Beginner Friendly Mixer">Beginner Friendly Mixer</option>
+                  <option value="Competitive Ladder">Competitive Ladder</option>
+                </select>
               </div>
 
               <div>

@@ -2,9 +2,10 @@
 
 import React, { useState } from 'react';
 import { Reservation } from '../../lib/types';
-import { X, CheckCircle2, ShieldCheck, Printer, Copy, Check, Calendar, Clock, MapPin, Ticket } from 'lucide-react';
+import { X, CheckCircle2, Printer, Copy, Check, Ticket } from 'lucide-react';
 import { usePickle } from '../../lib/store/pickleStore';
 import { Logo } from '../common/Logo';
+import { AppImage } from '../common/AppImage';
 
 interface Props {
   reservation: Reservation;
@@ -62,7 +63,7 @@ export const ReservationPassModal: React.FC<Props> = ({ reservation, onClose }) 
           
           {/* Subtle Logo Watermark */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-5 pointer-events-none">
-            <img src="/dinkndine.jpg" alt="" className="w-48 h-48 rounded-full object-cover" />
+            <AppImage src="/dinkndine.jpg" alt="" className="w-48 h-48 rounded-full object-cover" />
           </div>
 
           <span className="text-[10px] uppercase font-black text-slate-400 tracking-widest block relative z-10">
@@ -157,4 +158,3 @@ export const ReservationPassModal: React.FC<Props> = ({ reservation, onClose }) 
     </div>
   );
 };
-

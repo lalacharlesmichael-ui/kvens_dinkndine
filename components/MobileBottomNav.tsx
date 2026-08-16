@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { usePickle } from '../lib/store/pickleStore';
-import { Home, Calendar, Users, Trophy, User, MoreHorizontal, SlidersHorizontal, Award, Sparkles, ShieldCheck, X, CalendarDays } from 'lucide-react';
+import { Home, Calendar, Users, Trophy, User, MoreHorizontal, Award, Sparkles, ShieldCheck, X, CalendarDays } from 'lucide-react';
 
 export const MobileBottomNav: React.FC = () => {
   const { activeTab, setActiveTab, currentUser } = usePickle();
@@ -110,4 +110,3 @@ export const MobileBottomNav: React.FC = () => {
     </>
   );
 };
-

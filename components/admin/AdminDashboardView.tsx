@@ -2,38 +2,40 @@
 
 import React, { useState } from 'react';
 import { usePickle } from '../../lib/store/pickleStore';
+import { AppImage } from '../common/AppImage';
 import {
   ShieldCheck,
   Calendar,
   AlertTriangle,
   Layers,
-  FileText,
-  CheckCircle2,
-  XCircle,
-  Clock,
-  User,
-  Sliders,
-  DollarSign,
 } from 'lucide-react';
-import { BookingStatus, Court } from '../../lib/types';
+import { Court, OpenPlaySession, SkillLevel } from '../../lib/types';
+
+type AdminTab = 'reservations' | 'courts' | 'openplay' | 'users' | 'rules' | 'announcements' | 'logs';
+
+const ADMIN_TABS: { id: AdminTab; label: string }[] = [
+  { id: 'reservations', label: 'Reservations & Payments' },
+  { id: 'courts', label: 'Courts Manager' },
+  { id: 'openplay', label: 'Open Play Sessions' },
+  { id: 'users', label: 'Players & User Roles' },
+  { id: 'rules', label: 'Booking Rules Config' },
+  { id: 'announcements', label: 'Announcements' },
+  { id: 'logs', label: 'System Audit Logs' },
+];
 
 interface AdminDashboardViewProps {
-  initialTab?: 'reservations' | 'courts' | 'openplay' | 'users' | 'rules' | 'announcements' | 'logs';
+  initialTab?: AdminTab;
 }
 
 export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ initialTab = 'reservations' }) => {
   const {
     reservations,
-    paymentProofs,
     verifyPaymentProof,
     checkInReservation,
-    cancelReservation,
     courts,
     updateCourtStatus,
     facilitySettings,
     updateFacilitySettings,
-    announcements,
-    addAnnouncement,
     auditLogs,
     playerRankings,
     addNotification,
@@ -46,12 +48,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ initialT
   } = usePickle();
 
   const [activeAdminTab, setActiveAdminTab] = useState(initialTab);
-
-  React.useEffect(() => {
-    if (initialTab) {
-      setActiveAdminTab(initialTab);
-    }
-  }, [initialTab]);
 
   // Status Filter for Reservations
   const [statusFilter, setStatusFilter] = useState<string>('All');
@@ -96,10 +92,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ initialT
     }
   };
 
-  // Announcement Form State
-  const [annTitle, setAnnTitle] = useState<string>('');
-  const [annContent, setAnnContent] = useState<string>('');
-
   // Open Play Modal & Roster State
   const [showAdminOpenPlayModal, setShowAdminOpenPlayModal] = useState<boolean>(false);
   const [managingRosterSessionId, setManagingRosterSessionId] = useState<string | null>(null);
@@ -109,10 +101,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ initialT
   const [opDate, setOpDate] = useState<string>(new Date().toISOString().split('T')[0]);
   const [opStartTime, setOpStartTime] = useState<string>('17:00');
   const [opEndTime, setOpEndTime] = useState<string>('20:00');
-  const [opSkillLevel, setOpSkillLevel] = useState<any>('Intermediate');
+  const [opSkillLevel, setOpSkillLevel] = useState<SkillLevel>('Intermediate');
   const [opMaxPlayers, setOpMaxPlayers] = useState<number>(16);
   const [opEntryFee, setOpEntryFee] = useState<number>(200);
-  const [opFormatType, setOpFormatType] = useState<any>('Open Rotation');
+  const [opFormatType, setOpFormatType] = useState<OpenPlaySession['formatType']>('Open Rotation');
   const [opDescription, setOpDescription] = useState<string>('');
 
   const activeRosterSession = openPlaySessions.find((s) => s.id === managingRosterSessionId) || null;
@@ -199,19 +191,6 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ initialT
     setEditingCourt(null);
   };
 
-  const handlePostAnnouncement = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!annTitle.trim()) return;
-    addAnnouncement({
-      title: annTitle,
-      content: annContent,
-      type: 'info',
-      isActive: true,
-    });
-    setAnnTitle('');
-    setAnnContent('');
-  };
-
   return (
     <div className="space-y-8">
       
@@ -278,18 +257,10 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ initialT
 
       {/* Navigation Tabs */}
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-4">
-        {[
-          { id: 'reservations', label: 'Reservations & Payments' },
-          { id: 'courts', label: 'Courts Manager' },
-          { id: 'openplay', label: 'Open Play Sessions' },
-          { id: 'users', label: 'Players & User Roles' },
-          { id: 'rules', label: 'Booking Rules Config' },
-          { id: 'announcements', label: 'Announcements' },
-          { id: 'logs', label: 'System Audit Logs' },
-        ].map((tab) => (
+        {ADMIN_TABS.map((tab) => (
           <button
             key={tab.id}
-            onClick={() => setActiveAdminTab(tab.id as any)}
+            onClick={() => setActiveAdminTab(tab.id)}
             className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
               activeAdminTab === tab.id
                 ? 'bg-[#ccff00] text-slate-950 shadow-md'
@@ -419,7 +390,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ initialT
             <div key={court.id} className="bg-slate-900/90 rounded-3xl border border-slate-800 p-6 space-y-4 shadow-xl flex flex-col justify-between">
               <div className="space-y-4">
                 <div className="relative h-44 rounded-2xl overflow-hidden group">
-                  <img src={court.imageUrl} alt={court.name} className="w-full h-full object-cover" />
+                  <AppImage src={court.imageUrl} alt={court.name} className="w-full h-full object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent flex items-end justify-between p-4">
                     <div>
                       <h4 className="text-lg font-black text-white">{court.name}</h4>
@@ -443,7 +414,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ initialT
                 </div>
 
                 {court.description && (
-                  <p className="text-xs text-slate-300 line-clamp-2 italic">"{court.description}"</p>
+                  <p className="text-xs text-slate-300 line-clamp-2 italic">{court.description}</p>
                 )}
 
                 <div className="grid grid-cols-3 gap-2 p-3 bg-slate-950 rounded-2xl border border-slate-850 text-xs">
@@ -527,7 +498,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ initialT
                 {playerRankings.map((player) => (
                   <tr key={player.playerId} className="hover:bg-slate-850/50">
                     <td className="py-3.5 px-4 flex items-center gap-3">
-                      <img
+                      <AppImage
                         src={player.avatarUrl}
                         alt={player.playerName}
                         className="w-8 h-8 rounded-lg object-cover ring-2 ring-[#ccff00]/30 shrink-0"
@@ -694,7 +665,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ initialT
                 {openPlaySessions.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="py-8 text-center text-slate-400">
-                      No open play sessions currently scheduled. Click "+ Create Open Play Session" to add one.
+                      No open play sessions currently scheduled. Use Create Open Play Session to add one.
                     </td>
                   </tr>
                 ) : (
@@ -775,7 +746,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ initialT
             </div>
 
             <div className="w-full h-48 bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden flex items-center justify-center">
-              <img src={previewProof.url} alt="Receipt Proof" className="w-full h-full object-cover" />
+              <AppImage src={previewProof.url} alt="Receipt Proof" className="w-full h-full object-cover" />
             </div>
 
             <div>
@@ -830,7 +801,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ initialT
               <div>
                 <label className="block text-slate-300 font-semibold mb-1">Court Image</label>
                 <div className="relative h-32 rounded-xl overflow-hidden border border-slate-700 mb-2">
-                  <img src={courtImageUrl || editingCourt.imageUrl} alt="Court Preview" className="w-full h-full object-cover" />
+                  <AppImage src={courtImageUrl || editingCourt.imageUrl} alt="Court Preview" className="w-full h-full object-cover" />
                   <button
                     type="button"
                     onClick={() => courtFileInputRef.current?.click()}
@@ -890,7 +861,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ initialT
                   <label className="block text-slate-300 font-semibold mb-1">Court Type</label>
                   <select
                     value={courtType}
-                    onChange={(e) => setCourtType(e.target.value as any)}
+                    onChange={(e) => setCourtType(e.target.value as Court['type'])}
                     className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold"
                   >
                     <option value="Indoor">Indoor</option>
@@ -946,7 +917,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ initialT
                   <label className="block text-slate-300 font-semibold mb-1">Operating Status</label>
                   <select
                     value={courtStatus}
-                    onChange={(e) => setCourtStatus(e.target.value as any)}
+                    onChange={(e) => setCourtStatus(e.target.value as Court['status'])}
                     className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold"
                   >
                     <option value="active">Active</option>
@@ -958,7 +929,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ initialT
                   <label className="block text-slate-300 font-semibold mb-1">Occupancy Status</label>
                   <select
                     value={courtOccupancyStatus}
-                    onChange={(e) => setCourtOccupancyStatus(e.target.value as any)}
+                    onChange={(e) => setCourtOccupancyStatus(e.target.value as Court['currentOccupancyStatus'])}
                     className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold"
                   >
                     <option value="AVAILABLE">AVAILABLE</option>
@@ -1092,7 +1063,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ initialT
                   <label className="block text-slate-300 font-semibold mb-1">Skill Level</label>
                   <select
                     value={opSkillLevel}
-                    onChange={(e) => setOpSkillLevel(e.target.value as any)}
+                    onChange={(e) => setOpSkillLevel(e.target.value as SkillLevel)}
                     className="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-white font-bold text-xs"
                   >
                     <option value="Beginner">Beginner</option>
@@ -1123,13 +1094,16 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ initialT
 
               <div>
                 <label className="block text-slate-300 font-semibold mb-1">Format Type</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Open Rotation, King of the Court"
+                <select
                   value={opFormatType}
-                  onChange={(e) => setOpFormatType(e.target.value)}
+                  onChange={(e) => setOpFormatType(e.target.value as OpenPlaySession['formatType'])}
                   className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold"
-                />
+                >
+                  <option value="Open Rotation">Open Rotation</option>
+                  <option value="King of the Court">King of the Court</option>
+                  <option value="Beginner Friendly Mixer">Beginner Friendly Mixer</option>
+                  <option value="Competitive Ladder">Competitive Ladder</option>
+                </select>
               </div>
 
               <div>
@@ -1251,7 +1225,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ initialT
                         className="p-3 bg-slate-950 rounded-xl border border-slate-800 flex items-center justify-between text-xs"
                       >
                         <div className="flex items-center gap-3">
-                          <img src={avatar} alt={name} className="w-8 h-8 rounded-lg object-cover ring-1 ring-cyan-500/40" />
+                          <AppImage src={avatar} alt={name} className="w-8 h-8 rounded-lg object-cover ring-1 ring-cyan-500/40" />
                           <div>
                             <div className="flex items-center gap-2">
                               <p className="font-bold text-white">{name}</p>
@@ -1288,7 +1262,7 @@ export const AdminDashboardView: React.FC<AdminDashboardViewProps> = ({ initialT
                   {activeRosterSession.waitlistIds.map((wId, idx) => (
                     <div key={wId} className="p-2.5 bg-slate-950 rounded-xl border border-amber-500/30 flex items-center justify-between text-xs">
                       <div className="flex items-center gap-2.5">
-                        <img
+                        <AppImage
                           src={activeRosterSession.waitlistAvatars[idx] || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150'}
                           alt="Waitlist Avatar"
                           className="w-7 h-7 rounded-lg object-cover"

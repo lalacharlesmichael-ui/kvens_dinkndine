@@ -2,9 +2,9 @@
 
 import React, { useState, useRef } from 'react';
 import { usePickle } from '../../lib/store/pickleStore';
-import { ALL_ACHIEVEMENTS, SkillLevel } from '../../lib/types';
+import { ALL_ACHIEVEMENTS, SkillLevel, UserProfile } from '../../lib/types';
+import { AppImage } from '../common/AppImage';
 import {
-  User,
   Trophy,
   TrendingUp,
   Edit3,
@@ -14,32 +14,46 @@ import {
   Award,
   Phone,
   MapPin,
-  Sparkles,
   Upload,
-  Calendar,
 } from 'lucide-react';
 
+type PreferredFormat = UserProfile['preferredFormat'];
+type PreferredHand = UserProfile['preferredHand'];
+
+interface ProfileForm {
+  fullName: string;
+  username: string;
+  phoneNumber: string;
+  gender: string;
+  ageRange: string;
+  locationBarangay: string;
+  skillLevel: SkillLevel;
+  preferredFormat: PreferredFormat;
+  preferredHand: PreferredHand;
+  bio: string;
+  avatarUrl: string;
+}
+
 export const ProfileView: React.FC = () => {
-  const { currentUser, updateUserProfile, reservations, matchResults, tournaments } = usePickle();
+  const { currentUser, updateUserProfile, matchResults, tournaments } = usePickle();
   const [editing, setEditing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Form State initialized from currentUser
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<ProfileForm>({
     fullName: currentUser.fullName || '',
     username: currentUser.username || '',
     phoneNumber: currentUser.phoneNumber || '',
     gender: currentUser.gender || '',
     ageRange: currentUser.ageRange || '',
     locationBarangay: currentUser.locationBarangay || '',
-    skillLevel: currentUser.skillLevel || ('Intermediate' as SkillLevel),
+    skillLevel: currentUser.skillLevel || 'Intermediate',
     preferredFormat: currentUser.preferredFormat || 'Doubles',
     preferredHand: currentUser.preferredHand || 'Right',
     bio: currentUser.bio || '',
     avatarUrl: currentUser.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=300',
   });
 
-  const myReservations = reservations.filter((r) => r.userId === currentUser.id || r.userName.toLowerCase() === currentUser.fullName.toLowerCase()).slice(0, 5);
   const myMatches = matchResults.filter((m) => [...m.team1.players, ...m.team2.players].includes(currentUser.fullName)).slice(0, 5);
   const myTournaments = tournaments.filter((t) => t.registeredTeams.some((team) => team.includes(currentUser.fullName.split(' ')[0])));
   const winRate = currentUser.matchesPlayed > 0 ? Math.round((currentUser.matchesWon / currentUser.matchesPlayed) * 100) : 0;
@@ -70,8 +84,8 @@ export const ProfileView: React.FC = () => {
       ageRange: form.ageRange,
       locationBarangay: form.locationBarangay,
       skillLevel: form.skillLevel as SkillLevel,
-      preferredFormat: form.preferredFormat as any,
-      preferredHand: form.preferredHand as any,
+      preferredFormat: form.preferredFormat,
+      preferredHand: form.preferredHand,
       bio: form.bio,
       avatarUrl: form.avatarUrl,
     });
@@ -98,7 +112,7 @@ export const ProfileView: React.FC = () => {
           
           {/* Avatar Picture */}
           <div className="relative group shrink-0">
-            <img
+            <AppImage
               src={editing ? form.avatarUrl : currentUser.avatarUrl}
               alt={currentUser.fullName}
               className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl object-cover ring-4 ring-[#84d422]/40 shadow-2xl"
@@ -274,9 +288,10 @@ export const ProfileView: React.FC = () => {
                 className="w-full bg-[#090e12] border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-bold"
               >
                 <option value="Beginner">Beginner</option>
+                <option value="Novice">Novice</option>
                 <option value="Intermediate">Intermediate</option>
                 <option value="Advanced">Advanced</option>
-                <option value="Pro">Pro</option>
+                <option value="All Levels">All Levels</option>
               </select>
             </div>
 
@@ -284,7 +299,7 @@ export const ProfileView: React.FC = () => {
               <label className="block text-slate-300 font-bold mb-1.5">PREFERRED PLAY FORMAT</label>
               <select
                 value={form.preferredFormat}
-                onChange={(e) => setForm({ ...form, preferredFormat: e.target.value as any })}
+                onChange={(e) => setForm({ ...form, preferredFormat: e.target.value as PreferredFormat })}
                 className="w-full bg-[#090e12] border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-bold"
               >
                 <option value="Doubles">Doubles</option>
@@ -297,7 +312,7 @@ export const ProfileView: React.FC = () => {
               <label className="block text-slate-300 font-bold mb-1.5">DOMINANT HAND</label>
               <select
                 value={form.preferredHand}
-                onChange={(e) => setForm({ ...form, preferredHand: e.target.value as any })}
+                onChange={(e) => setForm({ ...form, preferredHand: e.target.value as PreferredHand })}
                 className="w-full bg-[#090e12] border border-slate-700 rounded-xl px-3.5 py-2.5 text-white font-bold"
               >
                 <option value="Right">Right-handed</option>

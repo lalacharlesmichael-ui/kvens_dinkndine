@@ -3,11 +3,11 @@
 import React from 'react';
 import { usePickle } from '../lib/store/pickleStore';
 import { Logo } from './common/Logo';
+import { AppImage } from './common/AppImage';
 import {
   Home,
   Calendar,
   Users,
-  SlidersHorizontal,
   Trophy,
   Award,
   Sparkles,
@@ -16,10 +16,6 @@ import {
   CalendarDays,
   LogOut,
   Layers,
-  FileText,
-  Megaphone,
-  Sliders,
-  CheckCircle2,
 } from 'lucide-react';
 
 export const Sidebar: React.FC = () => {
@@ -105,7 +101,7 @@ export const Sidebar: React.FC = () => {
         <div className={`flex items-center gap-3 p-2 rounded-xl border ${
           isAdmin ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-[#111820] border-slate-800'
         }`}>
-          <img
+          <AppImage
             src={currentUser.avatarUrl}
             alt={currentUser.fullName}
             className={`w-9 h-9 rounded-lg object-cover ring-2 ${

@@ -3,26 +3,21 @@
 import React, { useState } from 'react';
 import { usePickle } from '../../lib/store/pickleStore';
 import { Logo } from '../common/Logo';
+import { AppImage } from '../common/AppImage';
 import { AuthModal } from './AuthModal';
 import {
   Calendar,
   Users,
   Trophy,
-  Award,
-  Sparkles,
-  ShieldCheck,
   Zap,
   ArrowRight,
   CheckCircle2,
-  SlidersHorizontal,
   Lock,
   UserCheck,
-  Star,
-  MapPin,
 } from 'lucide-react';
 
 export const AuthGatewayView: React.FC = () => {
-  const { courts, tournaments, openPlaySessions, announcements } = usePickle();
+  const { courts, tournaments, openPlaySessions } = usePickle();
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
 
@@ -168,7 +163,7 @@ export const AuthGatewayView: React.FC = () => {
             {courts.map((court) => (
               <div key={court.id} className="bg-[#090e12] rounded-2xl p-4 border border-slate-800 space-y-3">
                 <div className="h-32 rounded-xl overflow-hidden relative">
-                  <img src={court.imageUrl} alt={court.name} className="w-full h-full object-cover" />
+                  <AppImage src={court.imageUrl} alt={court.name} className="w-full h-full object-cover" />
                   <span className={`absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-black ${
                     court.status === 'active' ? 'bg-emerald-500 text-slate-950' : 'bg-amber-500 text-slate-950'
                   }`}>

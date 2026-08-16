@@ -36,12 +36,15 @@ export const DEFAULT_COURT_IMAGE =
 export const isRecord = (value: unknown): value is DbRow =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+let fallbackIdCounter = 0;
+
 export const createClientId = (prefix: string): string => {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
     return `${prefix}-${crypto.randomUUID()}`;
   }
 
-  return `${prefix}-${Math.random().toString(36).slice(2, 10)}`;
+  fallbackIdCounter += 1;
+  return `${prefix}-${Date.now().toString(36)}-${fallbackIdCounter.toString(36)}`;
 };
 
 export const isUuid = (value: string): boolean =>

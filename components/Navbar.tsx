@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { usePickle } from '../lib/store/pickleStore';
-import { UserRole } from '../lib/types';
 import { Logo } from './common/Logo';
+import { AppImage } from './common/AppImage';
 import {
   Calendar,
   Users,
@@ -16,7 +16,6 @@ import {
   X,
   Sparkles,
   Search,
-  SlidersHorizontal,
   CalendarDays,
   Zap,
 } from 'lucide-react';
@@ -282,7 +281,7 @@ export const Navbar: React.FC = () => {
                   : 'bg-[#111820] border-slate-800 hover:border-[#84d422]/50'
               }`}
             >
-              <img
+              <AppImage
                 src={currentUser.avatarUrl}
                 alt={currentUser.fullName}
                 className={`w-8 h-8 rounded-lg object-cover ring-2 ${
@@ -322,7 +321,7 @@ export const Navbar: React.FC = () => {
           {/* Mobile Profile & Logout */}
           <div className="p-3 bg-[#111820] rounded-xl border border-slate-800 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <img
+              <AppImage
                 src={currentUser.avatarUrl}
                 alt={currentUser.fullName}
                 className="w-8 h-8 rounded-lg object-cover ring-2 ring-[#84d422]/40"
@@ -454,7 +453,7 @@ export const Navbar: React.FC = () => {
                 </div>
               ) : totalResultsCount === 0 ? (
                 <div className="text-center py-10 text-xs text-slate-400 space-y-3">
-                  <p className="text-slate-300 font-bold">No items found matching "{searchQuery}"</p>
+                  <p className="text-slate-300 font-bold">No items found for {searchQuery}</p>
                   <p className="text-[11px] text-slate-500">Try searching for court names, skill levels, tournament categories, or player names.</p>
                   <div className="flex justify-center gap-2 pt-2">
                     <button
@@ -597,7 +596,7 @@ export const Navbar: React.FC = () => {
                             className="p-3 rounded-xl bg-[#090e12] hover:bg-[#172330] cursor-pointer flex items-center justify-between text-xs text-white border border-slate-800 transition-colors"
                           >
                             <div className="flex items-center gap-2.5">
-                              <img src={cl.logoUrl} alt={cl.name} className="w-7 h-7 rounded-lg object-cover" />
+                            <AppImage src={cl.logoUrl} alt={cl.name} className="w-7 h-7 rounded-lg object-cover" />
                               <div>
                                 <p className="font-bold text-white">{cl.name}</p>
                                 <p className="text-[10px] text-slate-400">{cl.locationBarangay}</p>
@@ -627,7 +626,7 @@ export const Navbar: React.FC = () => {
                             className="p-3 rounded-xl bg-[#090e12] hover:bg-[#172330] cursor-pointer flex items-center justify-between text-xs text-white border border-slate-800 transition-colors"
                           >
                             <div className="flex items-center gap-2.5">
-                              <img src={p.avatarUrl} alt={p.playerName} className="w-7 h-7 rounded-lg object-cover" />
+                            <AppImage src={p.avatarUrl} alt={p.playerName} className="w-7 h-7 rounded-lg object-cover" />
                               <div>
                                 <p className="font-bold text-white">{p.playerName}</p>
                                 <p className="text-[10px] text-slate-400">{p.skillLevel} • {p.clubName}</p>
@@ -682,4 +681,3 @@ export const Navbar: React.FC = () => {
     </header>
   );
 };
-

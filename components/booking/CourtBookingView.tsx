@@ -4,28 +4,32 @@ import React, { useState } from 'react';
 import { usePickle } from '../../lib/store/pickleStore';
 import { Court, PaymentMethod, Reservation } from '../../lib/types';
 import { ReservationPassModal } from './ReservationPassModal';
+import { AppImage } from '../common/AppImage';
 import {
   Calendar as CalendarIcon,
-  Clock,
   CheckCircle2,
-  AlertCircle,
-  Zap,
-  DollarSign,
   Upload,
   QrCode,
   ArrowRight,
   ArrowLeft,
-  ShieldCheck,
-  Check,
-  Building2,
-  CreditCard,
-  FileText,
 } from 'lucide-react';
+
+let fallbackReferenceCounter = 0;
+
+const createReferenceNumber = (): string => {
+  if (typeof crypto !== 'undefined' && 'getRandomValues' in crypto) {
+    const buffer = new Uint32Array(1);
+    crypto.getRandomValues(buffer);
+    return `REF-${String(buffer[0] % 1000000).padStart(6, '0')}`;
+  }
+
+  fallbackReferenceCounter = (fallbackReferenceCounter + 1) % 1000000;
+  return `REF-${String(fallbackReferenceCounter).padStart(6, '0')}`;
+};
 
 export const CourtBookingView: React.FC = () => {
   const {
     courts,
-    reservations,
     addReservation,
     uploadPaymentProof,
     currentUser,
@@ -91,7 +95,6 @@ export const CourtBookingView: React.FC = () => {
     const startHour = parseInt(selectedTime.split(':')[0], 10);
     let totalBase = 0;
     let totalPeak = 0;
-    let totalLight = 0;
 
     for (let i = 0; i < durationHours; i++) {
       const h = startHour + i;
@@ -141,7 +144,7 @@ export const CourtBookingView: React.FC = () => {
       uploadPaymentProof(
         newRes.id,
         receiptFileUrl,
-        referenceNo || `REF-${Math.floor(100000 + Math.random() * 900000)}`,
+        referenceNo || createReferenceNumber(),
         pricing.total
       );
     }
@@ -253,7 +256,7 @@ export const CourtBookingView: React.FC = () => {
                 >
                   <div className="space-y-3">
                     <div className="relative h-36 rounded-xl overflow-hidden">
-                      <img src={court.imageUrl} alt={court.name} className="w-full h-full object-cover" />
+                      <AppImage src={court.imageUrl} alt={court.name} className="w-full h-full object-cover" />
                       <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-slate-950/80 text-white text-[10px] font-bold">
                         Court #{court.number} • {court.type}
                       </div>
@@ -668,7 +671,7 @@ export const CourtBookingView: React.FC = () => {
                 ) : (
                   <div className="p-3 bg-emerald-500/10 border border-emerald-500/40 rounded-2xl flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3 overflow-hidden">
-                      <img
+                      <AppImage
                         src={receiptFileUrl}
                         alt="Receipt Screenshot Proof"
                         className="w-14 h-14 object-cover rounded-xl border border-emerald-500/50 shrink-0"

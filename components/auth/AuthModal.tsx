@@ -1,15 +1,16 @@
 'use client';
 
 import React, { useState } from 'react';
+import type { AuthError, User as SupabaseUser } from '@supabase/supabase-js';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase/client';
 import { usePickle } from '../../lib/store/pickleStore';
+import type { UserProfile } from '../../lib/types';
 import { Logo } from '../common/Logo';
 import {
   X,
   Lock,
   User,
   Phone,
-  ShieldCheck,
   ArrowRight,
   CheckCircle2,
   AlertCircle,
@@ -72,8 +73,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     try {
       if (isSupabaseConfigured && supabase) {
         if (mode === 'login') {
-          let authUser = null;
-          let authError: any = null;
+          let authUser: SupabaseUser | null = null;
+          let lastAuthError: AuthError | null = null;
 
           // Attempt authentication across synthetic candidate emails
           for (const emailCandidate of candidateEmails) {
@@ -85,33 +86,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               authUser = data.user;
               break;
             } else {
-              authError = error;
+              lastAuthError = error;
             }
           }
 
-          let profile = null;
-
-          if (authUser) {
-            // Fetch profile by Auth User ID
-            const { data: pData } = await supabase
-              .from('profiles')
-              .select('*')
-              .eq('id', authUser.id)
-              .maybeSingle();
-            profile = pData;
-          } else {
-            // Fallback: Query profile table directly by username
-            const { data: pData } = await supabase
-              .from('profiles')
-              .select('*')
-              .ilike('username', cleanUsername)
-              .maybeSingle();
-            profile = pData;
+          if (!authUser) {
+            throw new Error(lastAuthError?.message || 'Invalid username or password. Please check your credentials.');
           }
 
-          if (!authUser && !profile) {
-            throw new Error('Invalid username or password. Please check your credentials.');
-          }
+          // Fetch profile by Auth User ID after password authentication succeeds.
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('*')
+            .eq('id', authUser.id)
+            .maybeSingle();
 
           // Populate current user state from profile or fallback
           const isAdmin = cleanUsername.toLowerCase().includes('admin') || profile?.role === 'facility_admin';
@@ -164,11 +152,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             },
           });
 
-          if (error && !error.message.includes('already registered')) {
+          if (error) {
             throw error;
           }
 
-          const registeredUserId = data?.user?.id || `user-${Date.now()}`;
+          if (!data?.user?.id) {
+            throw new Error('Account creation did not return a user profile. Please try signing in or check Supabase email confirmation settings.');
+          }
+
+          const registeredUserId = data.user.id;
 
           // Upsert profile record into public.profiles
           await supabase.from('profiles').upsert({
@@ -180,7 +172,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             avatar_url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=300',
           });
 
-          const newUserObj: any = {
+          const newUserObj: UserProfile = {
             id: registeredUserId,
             fullName: fullName,
             username: cleanUsername,
@@ -201,7 +193,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             matchesPlayed: 0,
             matchesWon: 0,
             duprRating: 3.5,
-            achievements: ['first_booking'],
+            achievements: [],
             createdAt: new Date().toISOString(),
           };
 
@@ -244,8 +236,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         setSuccessMsg('Login successful!');
         setTimeout(onClose, 600);
       }
-    } catch (err: any) {
-      setErrorMsg(err.message || 'An error occurred during authentication.');
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : 'An error occurred during authentication.');
     } finally {
       setLoading(false);
     }

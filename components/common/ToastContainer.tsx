@@ -1,28 +1,22 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { usePickle } from '../../lib/store/pickleStore';
-import { AppNotification } from '../../lib/types';
-import { CheckCircle2, Bell, AlertTriangle, X } from 'lucide-react';
+import { CheckCircle2, Bell, X } from 'lucide-react';
 
 export const ToastContainer: React.FC = () => {
   const { notifications, markNotificationRead } = usePickle();
-  const [activeToast, setActiveToast] = useState<AppNotification | null>(null);
+  const activeToast = notifications.find((n) => !n.read) ?? null;
 
   useEffect(() => {
-    // Pick the latest unread notification
-    const unread = notifications.find((n) => !n.read);
-    if (unread) {
-      setActiveToast(unread);
-      const timer = setTimeout(() => {
-        markNotificationRead(unread.id);
-        setActiveToast(null);
-      }, 4000);
-      return () => clearTimeout(timer);
-    } else {
-      setActiveToast(null);
-    }
-  }, [notifications, markNotificationRead]);
+    if (!activeToast) return;
+
+    const timer = setTimeout(() => {
+      markNotificationRead(activeToast.id);
+    }, 4000);
+
+    return () => clearTimeout(timer);
+  }, [activeToast, markNotificationRead]);
 
   if (!activeToast) return null;
 
@@ -53,7 +47,6 @@ export const ToastContainer: React.FC = () => {
         <button
           onClick={() => {
             markNotificationRead(activeToast.id);
-            setActiveToast(null);
           }}
           className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors"
         >

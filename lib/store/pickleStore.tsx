@@ -28,14 +28,10 @@ import {
 
 import { supabase, isSupabaseConfigured } from '../supabase/client';
 import {
-  DEFAULT_AVATAR,
-  DEFAULT_COURT_IMAGE,
   DbPayload,
   DbRow,
   createClientId,
-  getNumber,
   getString,
-  getStringArray,
   isUuid,
   mapAnnouncement,
   mapAuditLog,
@@ -50,7 +46,6 @@ import {
   mapProfile,
   mapReservation,
   mapTournament,
-  slugify,
 } from '../supabase/records';
 
 interface PickleContextType {
@@ -157,6 +152,21 @@ const INITIAL_USER: UserProfile = {
   duprRating: 4.2,
   achievements: ['first_booking', 'matches_50', 'community_player'],
   createdAt: '2025-01-15',
+};
+
+let fallbackCodeCounter = 0;
+
+const createNumericCode = (digits: number): string => {
+  const max = 10 ** digits;
+
+  if (typeof crypto !== 'undefined' && 'getRandomValues' in crypto) {
+    const buffer = new Uint32Array(1);
+    crypto.getRandomValues(buffer);
+    return String(buffer[0] % max).padStart(digits, '0');
+  }
+
+  fallbackCodeCounter = (fallbackCodeCounter + 1) % max;
+  return String(fallbackCodeCounter).padStart(digits, '0');
 };
 
 const INITIAL_COURTS: Court[] = [
@@ -357,43 +367,6 @@ const insertRow = async (table: string, payload: DbPayload): Promise<DbRow | nul
   return data ? (data as DbRow) : null;
 };
 
-const upsertRow = async (
-  table: string,
-  payload: DbPayload,
-  onConflict?: string
-): Promise<DbRow | null> => {
-  if (!isSupabaseConfigured || !supabase) return null;
-
-  const { data, error } = await supabase
-    .from(table)
-    .upsert(payload, onConflict ? { onConflict } : undefined)
-    .select()
-    .maybeSingle();
-
-  if (error) {
-    reportSupabaseError(`Unable to upsert ${table}`, error);
-    return null;
-  }
-
-  return data ? (data as DbRow) : null;
-};
-
-const courtToPayload = (court: Court): DbPayload => ({
-  number: court.number,
-  name: court.name,
-  surface_type: court.surfaceType,
-  type: court.type,
-  hourly_rate: court.hourlyRate,
-  peak_hourly_rate: court.peakHourlyRate,
-  lighting_fee: court.lightingFee,
-  image_url: court.imageUrl || null,
-  status: court.status,
-  current_occupancy_status: court.currentOccupancyStatus,
-  operating_schedule: court.operatingSchedule,
-  description: court.description,
-  features: court.features,
-});
-
 const reservationToPayload = (reservation: Reservation): DbPayload => ({
   booking_id: reservation.bookingId,
   court_id: reservation.courtId,
@@ -445,132 +418,6 @@ const openPlayToPayload = (session: OpenPlaySession): DbPayload => {
   return payload;
 };
 
-const matchmakingToPayload = (request: MatchmakingRequest): DbPayload => ({
-  creator_id: request.creatorId,
-  creator_name: request.creatorName,
-  creator_avatar: request.creatorAvatar,
-  skill_level: request.skillLevel,
-  creator_level: request.creatorLevel,
-  format: request.format,
-  match_type: request.matchType,
-  preferred_date: request.preferredDate,
-  preferred_time: request.preferredTime,
-  location_barangay: request.locationBarangay,
-  club_name: request.clubName || null,
-  court_name: request.courtName || null,
-  notes: request.notes,
-  status: request.status,
-  applicants: request.applicants,
-});
-
-const eventToPayload = (event: FacilityEvent): DbPayload => ({
-  title: event.title,
-  type: event.type,
-  cover_image: event.coverImage,
-  description: event.description,
-  organizer: event.organizer,
-  event_date: event.date,
-  time: event.time,
-  location: event.location,
-  capacity: event.capacity,
-  registered_count: event.registeredCount,
-  participants: event.participants,
-  registration_fee: event.registrationFee,
-  registration_status: event.registrationStatus,
-});
-
-const clubToPayload = (club: Club): DbPayload => ({
-  name: club.name,
-  slug: club.slug,
-  description: club.description,
-  logo_url: club.logoUrl,
-  banner_url: club.bannerUrl,
-  owner_name: club.ownerName,
-  location_barangay: club.locationBarangay,
-  founded_date: club.foundedDate,
-  skill_focus: club.skillFocus || null,
-  member_count: club.memberCount,
-  members: club.members,
-  pending_requests: club.pendingRequests,
-  requires_approval: club.requiresApproval,
-  is_joined: club.isJoined || false,
-  events: club.events,
-  tournaments: club.tournaments,
-});
-
-const tournamentToPayload = (tournament: Tournament): DbPayload => ({
-  name: tournament.name,
-  description: tournament.description,
-  cover_image: tournament.coverImage,
-  start_date: tournament.startDate,
-  end_date: tournament.endDate,
-  registration_deadline: tournament.registrationDeadline,
-  venue: tournament.venue,
-  categories: tournament.categories,
-  format: tournament.format,
-  max_teams: tournament.maxTeams,
-  registered_teams_count: tournament.registeredTeamsCount,
-  registered_teams: tournament.registeredTeams,
-  teams: tournament.teams,
-  entry_fee: tournament.entryFee,
-  prize_pool: tournament.prizePool,
-  prize_info: tournament.prizeInfo,
-  organizer: tournament.organizer,
-  status: tournament.status,
-  matches: tournament.matches,
-  rules: tournament.rules,
-  player_of_week_id: tournament.playerOfWeekId || null,
-  club_id: tournament.clubId || null,
-});
-
-const matchResultToPayload = (result: MatchResult): DbPayload => ({
-  match_type: result.matchType,
-  format: result.format,
-  match_date: result.date,
-  team1: result.team1,
-  team2: result.team2,
-  winner_team: result.winnerTeam,
-  verified: result.verified,
-  submitted_by: result.submittedBy,
-});
-
-const facilitySettingsToPayload = (settings: FacilitySettings): DbPayload => ({
-  id: 1,
-  facility_name: settings.facilityName,
-  address: settings.address,
-  contact_phone: settings.contactPhone,
-  gcash_number: settings.gcashNumber,
-  gcash_account_name: settings.gcashAccountName,
-  maya_number: settings.mayaNumber,
-  maya_account_name: settings.mayaAccountName,
-  bank_name: settings.bankName,
-  bank_account_number: settings.bankAccountNumber,
-  bank_account_name: settings.bankAccountName,
-  opening_time: settings.openingTime,
-  closing_time: settings.closingTime,
-  peak_start_time: settings.peakStartTime,
-  peak_end_time: settings.peakEndTime,
-  min_booking_duration_hours: settings.minBookingDurationHours,
-  max_booking_duration_hours: settings.maxBookingDurationHours,
-  advance_booking_days: settings.advanceBookingDays,
-  cancellation_grace_hours: settings.cancellationGraceHours,
-  check_in_grace_minutes: settings.checkInGraceMinutes,
-  base_hourly_rate: settings.baseHourlyRate,
-  peak_multiplier: settings.peakMultiplier,
-  enabled_payment_methods: settings.enabledPaymentMethods,
-  cancellation_policy: settings.cancellationPolicy,
-  tournament_categories: settings.tournamentCategories,
-  achievements_enabled: settings.achievementsEnabled,
-});
-
-const announcementToPayload = (announcement: Announcement): DbPayload => ({
-  title: announcement.title,
-  content: announcement.content,
-  type: announcement.type,
-  date: announcement.date,
-  is_active: announcement.isActive,
-});
-
 const auditLogToPayload = (log: AuditLogEvent, actorId: string): DbPayload => ({
   actor_id: actorId,
   actor_name: log.actorName,
@@ -615,7 +462,7 @@ export const PickleProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogEvent[]>([]);
   const [facilitySettings, setFacilitySettings] = useState<FacilitySettings>(INITIAL_SETTINGS);
-  const [playerRankings, setPlayerRankings] = useState<PlayerRanking[]>(INITIAL_RANKINGS);
+  const [playerRankings] = useState<PlayerRanking[]>(INITIAL_RANKINGS);
   const [activeTab, setActiveTab] = useState<string>('home');
 
   // Restore authentication session and persisted app data on page reload / refresh
@@ -802,8 +649,8 @@ export const PickleProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const addReservation = (resData: Omit<Reservation, 'id' | 'bookingId' | 'createdAt' | 'checkInCode' | 'bookingStatus' | 'paymentStatus'>): Reservation => {
-    const checkInCode = `PZ-${Math.floor(1000 + Math.random() * 9000)}`;
-    const bookingId = `BK-${Math.floor(100000 + Math.random() * 900000)}`;
+    const checkInCode = `PZ-${createNumericCode(4)}`;
+    const bookingId = `BK-${createNumericCode(6)}`;
     const bookingStatus: BookingStatus = resData.paymentMethod === 'Cash' ? 'confirmed' : resData.paymentProofUrl ? 'payment_verification' : 'awaiting_payment';
     const paymentStatus: PaymentStatus = resData.paymentMethod === 'Cash' ? 'unpaid' : resData.paymentProofUrl ? 'pending_verification' : 'awaiting_payment';
     const newRes: Reservation = { ...resData, id: createClientId('res'), bookingId, checkInCode, bookingStatus, paymentStatus, createdAt: new Date().toISOString() };
@@ -1016,10 +863,17 @@ export const PickleProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     return success;
   };
 
-  const invitePlayerToOpenPlay = (sessionId: string, playerName: string) => {};
+  const invitePlayerToOpenPlay = (sessionId: string, playerName: string) => {
+    const session = openPlaySessions.find((s) => s.id === sessionId);
+    addNotification(
+      'Open Play Invite Sent',
+      `${playerName} was invited to ${session?.title || 'an open play session'}.`,
+      'system'
+    );
+  };
 
   const createOpenPlaySession = (sessionData: Omit<OpenPlaySession, 'id' | 'currentPlayers' | 'participantIds' | 'participantAvatars' | 'waitlistIds' | 'waitlistAvatars' | 'status'>) => {
-    const tempId = `op-${Date.now()}`;
+    const tempId = createClientId('op');
     const newSession: OpenPlaySession = {
       ...sessionData,
       id: tempId,
@@ -1322,7 +1176,7 @@ export const PickleProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   };
 
   const createClub = (club: Omit<Club, 'id' | 'memberCount' | 'members' | 'slug' | 'pendingRequests' | 'events' | 'tournaments'>) => {
-    const newClub: Club = { ...club, id: `club-${Date.now()}`, slug: club.name.toLowerCase().replace(/\s+/g, '-'), memberCount: 1, isJoined: true, pendingRequests: [], events: [], tournaments: [], members: [{ id: currentUser.id, name: currentUser.fullName, avatar: currentUser.avatarUrl, role: 'Owner', skillLevel: currentUser.skillLevel, status: 'active', joinedAt: new Date().toISOString().split('T')[0] }] };
+    const newClub: Club = { ...club, id: createClientId('club'), slug: club.name.toLowerCase().replace(/\s+/g, '-'), memberCount: 1, isJoined: true, pendingRequests: [], events: [], tournaments: [], members: [{ id: currentUser.id, name: currentUser.fullName, avatar: currentUser.avatarUrl, role: 'Owner', skillLevel: currentUser.skillLevel, status: 'active', joinedAt: new Date().toISOString().split('T')[0] }] };
     setClubs((prev) => [newClub, ...prev]);
     awardAchievement(currentUser.id, 'club_founder');
   };
